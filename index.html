@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+  <title>AUDITORIA DOS CORREIOS</title>
+
+  <!-- Biblioteca SheetJS para gerar Excel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+      box-sizing: border-box;
+    }
+
+    .header-banner {
+      background-color: #d32f2f;
+      color: white;
+      padding: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    #top-info {
+      margin-bottom: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .form-container {
+      display: inline-block;
+      text-align: left;
+      margin-bottom: 30px;
+      max-width: 400px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      height: 36px;
+      font-size: 16px;
+      border: 1px solid black;
+      display: block;
+      margin: 0 auto;
+      box-sizing: border-box;
+      padding: 0 8px;
+      border-radius: 4px;
+      background-color: white;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      border: 1px solid black;
+      background-color: #e0e0e0;
+      border-radius: 4px;
+      box-sizing: border-box;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #d0d0d0;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* Botão enviar */
+    #btn-enviar {
+      display: block;
+      margin: 0 auto 10px auto;
+      background-color: white;
+    }
+
+    /* Botões principais */
+    #botoes-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    #botoes-container button {
+      flex: 1;
+      max-width: 180px;
+      background-color: white;
+    }
+
+    /* Tabela */
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      max-width: 900px;
+      margin: 0 auto 30px auto;
+      box-sizing: border-box;
+      font-size: 16px;
+      background-color: white;
+    }
+
+    th,
+    td {
+      border: 1px solid black;
+      padding: 10px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    th {
+      background-color: #ddd;
+    }
+
+    /* Modal da tabela */
+    #modal-tabela {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: white;
+      z-index: 1000;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding-top: 80px;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #modal-tabela #tabela {
+      flex: 0 0 auto;
+      margin-bottom: 30px;
+    }
+
+    #modal-botoes-topo {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 15px;
+      z-index: 1100;
+    }
+
+    #modal-botoes-topo button {
+      padding: 10px 25px;
+      background: white;
+      border: 1px solid black;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mensagens */
+    #mensagem-erro,
+    #mensagem-limite {
+      color: red;
+      font-weight: bold;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    /* Rodapé */
+    #rodape {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+      padding-bottom: 20px;
+    }
+
+    /* Modais de confirmação */
+    #confirmacao-exportar,
+    #confirmacao-limpar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.6);
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #confirmacao-exportar > div,
+    #confirmacao-limpar > div {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 320px;
+    }
+
+    #confirmacao-exportar button,
+    #confirmacao-limpar button {
+      margin: 10px 5px 0 5px;
+      width: 90px;
+      padding: 8px;
+    }
+
+    /* Modal código incorreto */
+    #modal-codigo-incorreto {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.65);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #modal-codigo-incorreto > div {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 420px;
+      width: calc(100% - 40px);
+      box-sizing: border-box;
+      border: 2px solid red;
+    }
+
+    #modal-codigo-incorreto h3 {
+      color: red;
+      margin-top: 0;
+    }
+
+    #modal-codigo-incorreto p {
+      font-size: 16px;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    #fechar-codigo-incorreto {
+      margin-top: 10px;
+      width: 140px;
+      background: white;
+    }
+
+    /* Modal código duplicado */
+    #modal-codigo-duplicado {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.65);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #modal-codigo-duplicado > div {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 420px;
+      width: calc(100% - 40px);
+      box-sizing: border-box;
+      border: 2px solid red;
+    }
+
+    #modal-codigo-duplicado h3 {
+      color: red;
+      margin-top: 0;
+    }
+
+    #modal-codigo-duplicado p {
+      font-size: 16px;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    #fechar-codigo-duplicado {
+      margin-top: 10px;
+      width: 140px;
+      background: white;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header-banner">
+    AUDITORIA DOS CORREIOS
+  </div>
+
+  <div id="top-info">
+    QTD Bipada:
+    <span id="contador">0</span>
+    |
+    Último código:
+    <span id="ultimo-codigo">-</span>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <form class="form-container" id="meuFormulario">
+
+    <div class="form-group">
+      <label for="base">AUDITOR</label>
+
+      <select id="base" required>
+        <option value="" disabled selected>Selecione o AUDITOR</option>
+
+<option>Mileni C P A </option>
+<option>Nubia E R</option>
+<option>Pablo J M </option>
+<option>Mailen A C R</option>
+<option>Kauany T P</option>
+<option>Kauany K B D A</option>
+<option>Samuel P M</option>
+<option>Jean L T</option>
+<option>Aura C V M</option>
+<option>Elenice F O M</option>
+<option>Rian L S</option>
+<option>Rodrigo M G</option>
+<option>Luis D R B</option>
+<option>Isabelly A O B</option>
+<option>Jetsaias V O A</option>
+<option>Rayssa C C M</option>
+<option>M Cristina M R</option>
+<option>ARROZ DOCE</option>
+
+        <option>OUTROS ESCREVER APOS BAIXAR A PLANILHA</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="setor">FLUXO</label>
+
+      <select id="setor" required>
+        <option value="" disabled selected>Selecione o FLUXO</option>
+
+        <option>CORREIOS SAIDA</option>
+        <option>CORREIOS DEVOLUÇAO</option>
+        <option>OUTROS</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="codigo">CODIGO</label>
+
+      <input
+        type="text"
+        id="codigo"
+        required
+        autocomplete="off"
+      />
+    </div>
+
+    <button type="submit" id="btn-enviar">
+      ENVIAR
+    </button>
+
+    <div id="mensagem-erro"></div>
+    <div id="mensagem-limite"></div>
+
+  </form>
+
+  <!-- BOTÕES -->
+  <div id="botoes-container">
+
+    <button id="botao-tabela">
+      Consultar Peças
+    </button>
+
+    <button id="botao-exportar">
+      Exportar Excel
+    </button>
+
+    <button id="botao-limpar">
+      Limpar tudo
+    </button>
+
+  </div>
+
+  <!-- MODAL DA TABELA -->
+  <div id="modal-tabela">
+
+    <div id="modal-botoes-topo">
+
+      <button id="botao-ocultar">
+        Voltar
+      </button>
+
+      <button id="botao-exportar-modal">
+        Exportar Excel
+      </button>
+
+    </div>
+
+    <table id="tabela">
+
+      <thead>
+        <tr>
+          <th>AUDITOR</th>
+          <th>FLUXO</th>
+          <th>CODIGO</th>
+          <th>Data/Hora</th>
+        </tr>
+      </thead>
+
+      <tbody></tbody>
+
+    </table>
+
+  </div>
+
+  <!-- RODAPÉ -->
+  <div id="rodape">
+    Restantes:
+    <span id="restantes">2500</span>
+  </div>
+
+  <!-- CONFIRMAÇÃO EXPORTAR -->
+  <div id="confirmacao-exportar">
+
+    <div>
+
+      <p>
+        Após exportar a auditoria será reiniciada.
+        Deseja continuar?
+      </p>
+
+      <button id="confirmar-sim-exportar">
+        Sim
+      </button>
+
+      <button id="confirmar-nao-exportar">
+        Não
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- CONFIRMAÇÃO LIMPAR -->
+  <div id="confirmacao-limpar">
+
+    <div>
+
+      <p>
+        Todos os dados serão apagados.
+        Deseja continuar?
+      </p>
+
+      <button id="confirmar-sim-limpar">
+        Sim
+      </button>
+
+      <button id="confirmar-nao-limpar">
+        Não
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL CÓDIGO INCORRETO -->
+  <div id="modal-codigo-incorreto">
+
+    <div>
+
+      <h3>CÓDIGO INCORRETO</h3>
+
+      <p id="texto-codigo-incorreto">
+        O código bipado não é permitido.
+      </p>
+
+      <button id="fechar-codigo-incorreto">
+        FECHAR
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL CÓDIGO DUPLICADO -->
+  <div id="modal-codigo-duplicado">
+
+    <div>
+
+      <h3>CÓDIGO JÁ BIPADO</h3>
+
+      <p id="texto-codigo-duplicado">
+        Este código já foi registrado na auditoria.
+      </p>
+
+      <button id="fechar-codigo-duplicado">
+        FECHAR
+      </button>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ELEMENTOS DA PÁGINA */
+
+    const form = document.getElementById("meuFormulario");
+
+    const tabelaBody =
+      document.querySelector("#tabela tbody");
+
+    const contador =
+      document.getElementById("contador");
+
+    const ultimoCodigo =
+      document.getElementById("ultimo-codigo");
+
+    const restantes =
+      document.getElementById("restantes");
+
+    const btnEnviar =
+      document.getElementById("btn-enviar");
+
+    const erroMsg =
+      document.getElementById("mensagem-erro");
+
+    const limiteMsg =
+      document.getElementById("mensagem-limite");
+
+    const modalTabela =
+      document.getElementById("modal-tabela");
+
+    const botaoTabela =
+      document.getElementById("botao-tabela");
+
+    const botaoOcultar =
+      document.getElementById("botao-ocultar");
+
+    const botaoExportar =
+      document.getElementById("botao-exportar");
+
+    const botaoExportarModal =
+      document.getElementById("botao-exportar-modal");
+
+    const botaoLimpar =
+      document.getElementById("botao-limpar");
+
+    const confirmacaoExportar =
+      document.getElementById("confirmacao-exportar");
+
+    const btnSimExportar =
+      document.getElementById("confirmar-sim-exportar");
+
+    const btnNaoExportar =
+      document.getElementById("confirmar-nao-exportar");
+
+    const confirmacaoLimpar =
+      document.getElementById("confirmacao-limpar");
+
+    const btnSimLimpar =
+      document.getElementById("confirmar-sim-limpar");
+
+    const btnNaoLimpar =
+      document.getElementById("confirmar-nao-limpar");
+
+    const modalCodigoIncorreto =
+      document.getElementById("modal-codigo-incorreto");
+
+    const textoCodigoIncorreto =
+      document.getElementById("texto-codigo-incorreto");
+
+    const fecharCodigoIncorreto =
+      document.getElementById("fechar-codigo-incorreto");
+
+    const modalCodigoDuplicado =
+      document.getElementById("modal-codigo-duplicado");
+
+    const textoCodigoDuplicado =
+      document.getElementById("texto-codigo-duplicado");
+
+    const fecharCodigoDuplicado =
+      document.getElementById("fechar-codigo-duplicado");
+
+    const selectBase =
+      document.getElementById("base");
+
+    const selectSetor =
+      document.getElementById("setor");
+
+
+    /* CONFIGURAÇÕES */
+
+    const LIMITE = 2500;
+
+    let dados = JSON.parse(
+      localStorage.getItem("dadosInventario") || "[]"
+    );
+
+
+    /* SALVAR DADOS */
+
+    function salvarDados() {
+
+      localStorage.setItem(
+        "dadosInventario",
+        JSON.stringify(dados)
+      );
+
+    }
+
+
+    /* SALVAR ÚLTIMOS CAMPOS */
+
+    function salvarUltimosSelects() {
+
+      localStorage.setItem(
+        "ultimoBase",
+        selectBase.value
+      );
+
+      localStorage.setItem(
+        "ultimoSetor",
+        selectSetor.value
+      );
+
+    }
+
+
+    /* LIMPAR ÚLTIMOS CAMPOS */
+
+    function limparUltimosSelects() {
+
+      localStorage.removeItem("ultimoBase");
+      localStorage.removeItem("ultimoSetor");
+
+    }
+
+
+    /* CARREGAR ÚLTIMOS CAMPOS */
+
+    function carregarUltimosSelects() {
+
+      const baseSalvo =
+        localStorage.getItem("ultimoBase");
+
+      const setorSalvo =
+        localStorage.getItem("ultimoSetor");
+
+
+      if (baseSalvo) {
+
+        selectBase.value = baseSalvo;
+
+      } else {
+
+        selectBase.value = "";
+
+      }
+
+
+      if (setorSalvo) {
+
+        selectSetor.value = setorSalvo;
+
+      } else {
+
+        selectSetor.value = "";
+
+      }
+
+    }
+
+
+    /* ATUALIZAR INTERFACE */
+
+    function atualizarUI() {
+
+      tabelaBody.innerHTML = "";
+
+
+      dados.forEach(d => {
+
+        const row =
+          tabelaBody.insertRow();
+
+        row.insertCell(0).textContent =
+          d.base;
+
+        row.insertCell(1).textContent =
+          d.setor;
+
+        row.insertCell(2).textContent =
+          d.codigo;
+
+        row.insertCell(3).textContent =
+          d.dataHora;
+
+      });
+
+
+      contador.textContent =
+        dados.length;
+
+      restantes.textContent =
+        LIMITE - dados.length;
+
+
+      if (dados.length >= LIMITE) {
+
+        btnEnviar.disabled = true;
+
+        limiteMsg.textContent =
+          "Limite atingido, para continuar, exporte os dados inseridos até agora.";
+
+      } else {
+
+        btnEnviar.disabled = false;
+
+        limiteMsg.textContent = "";
+
+      }
+
+    }
+
+
+    /* 
+       PROCESSAMENTO DOS CÓDIGOS
+
+       ACEITA:
+
+       AD + 9 números + BR
+
+       Exemplo:
+       AD987654321BR
+
+       TAMBÉM ACEITA O CÓDIGO LONGO
+       E EXTRAI SOMENTE AD...BR.
+    */
+
+    function processarCodigoBipado(codigoOriginal) {
+  const codigo = codigoOriginal.trim().toUpperCase();
+
+  // Procura AD...BR dentro de códigos longos
+  const encontradoAD = codigo.match(/AD\d+BR/);
+
+  // Se encontrou, salva somente o AD...BR
+  if (encontradoAD) {
+    return encontradoAD[0];
+  }
+
+  // Aceita códigos de 9 até 15 caracteres
+  if (codigo.length >= 9 && codigo.length <= 15) {
+    return codigo;
+  }
+
+  // Fora do limite = inválido
+  return null;
+}
+
+    /* MODAL CÓDIGO INCORRETO */
+
+    function mostrarCodigoIncorreto(codigo) {
+
+      textoCodigoIncorreto.textContent =
+        `Código não permitido: ${codigo}. Feche esta mensagem para continuar a auditoria.`;
+
+      modalCodigoIncorreto.style.display =
+        "flex";
+
+      setTimeout(() => {
+
+        fecharCodigoIncorreto.focus();
+
+      }, 0);
+
+    }
+
+
+    fecharCodigoIncorreto.onclick = () => {
+
+      modalCodigoIncorreto.style.display =
+        "none";
+
+      const campoCodigo =
+        document.getElementById("codigo");
+
+      campoCodigo.value = "";
+
+      campoCodigo.focus();
+
+    };
+
+
+    /* MODAL CÓDIGO DUPLICADO */
+
+    function mostrarCodigoDuplicado(codigo) {
+
+      textoCodigoDuplicado.textContent =
+        `O código ${codigo} já foi bipado anteriormente.`;
+
+      modalCodigoDuplicado.style.display =
+        "flex";
+
+      setTimeout(() => {
+
+        fecharCodigoDuplicado.focus();
+
+      }, 0);
+
+    }
+
+
+    fecharCodigoDuplicado.onclick = () => {
+
+      modalCodigoDuplicado.style.display =
+        "none";
+
+      const campoCodigo =
+        document.getElementById("codigo");
+
+      campoCodigo.value = "";
+
+      campoCodigo.focus();
+
+    };
+
+
+    /* ENVIO / BIPAGEM */
+
+    form.addEventListener("submit", e => {
+
+      e.preventDefault();
+
+      erroMsg.textContent = "";
+
+
+      const base =
+        selectBase.value;
+
+      const setor =
+        selectSetor.value;
+
+      const codigoBipado =
+        document
+          .getElementById("codigo")
+          .value
+          .trim()
+          .toUpperCase();
+
+
+      /* Verificar auditor e fluxo */
+
+      if (!base || !setor) {
+
+        erroMsg.textContent =
+          "Por favor, selecione o AUDITOR e o FLUXO.";
+
+        return;
+
+      }
+
+
+      const somErro = new Audio('sound/failed.wav');
+
+      function tocarErro() {
+        somErro.currentTime = 0; // Garante que o som reinicie se bipar rápido
+        somErro.play().catch(err => console.warn('Áudio bloqueado:', err));
+      }
+
+
+
+      /* Validar código */
+
+      const codigo =
+        processarCodigoBipado(codigoBipado);
+
+
+      if (!codigo) {
+
+        tocarErro();
+        mostrarCodigoIncorreto(
+          codigoBipado
+        );
+
+        return;
+
+      }
+
+
+      /* Verificar duplicidade */
+
+      if (
+        dados.some(
+          d => d.codigo === codigo
+        )
+      ) {
+
+        tocarErro();
+        mostrarCodigoDuplicado(
+          codigo
+        );
+
+        return;
+
+      }
+
+
+      /* Verificar limite */
+
+      if (dados.length >= LIMITE) {
+
+        erroMsg.textContent =
+          "Limite atingido, não é possível adicionar mais.";
+
+        return;
+
+      }
+
+
+      /* Data e hora */
+
+      const dataHora =
+        new Date().toLocaleString("pt-BR");
+
+
+      /* Adicionar registro */
+
+      dados.push({
+
+        base: base,
+
+        setor: setor,
+
+        codigo: codigo,
+
+        dataHora: dataHora
+
+      });
+
+
+      /* Salvar */
+
+      salvarDados();
+
+
+      /* Mostrar último código */
+
+      ultimoCodigo.textContent =
+        codigo;
+
+
+      /* Limpar campo */
+
+      document.getElementById(
+        "codigo"
+      ).value = "";
+
+
+      /* Salvar auditor e fluxo */
+
+      salvarUltimosSelects();
+
+
+      /* Atualizar tela */
+
+      atualizarUI();
+
+    });
+
+
+    /* ABRIR CONSULTA */
+
+    botaoTabela.onclick = () => {
+
+      modalTabela.style.display =
+        "flex";
+
+      form.classList.add("hidden");
+
+      botaoTabela.classList.add("hidden");
+
+      botaoExportar.classList.add("hidden");
+
+      botaoLimpar.classList.add("hidden");
+
+      document
+        .getElementById("top-info")
+        .classList.add("hidden");
+
+      document
+        .getElementById("rodape")
+        .classList.add("hidden");
+
+      erroMsg.textContent = "";
+
+      limiteMsg.textContent = "";
+
+    };
+
+
+    /* VOLTAR DA CONSULTA */
+
+    botaoOcultar.onclick = () => {
+
+      modalTabela.style.display =
+        "none";
+
+      form.classList.remove("hidden");
+
+      botaoTabela.classList.remove("hidden");
+
+      botaoExportar.classList.remove("hidden");
+
+      botaoLimpar.classList.remove("hidden");
+
+      document
+        .getElementById("top-info")
+        .classList.remove("hidden");
+
+      document
+        .getElementById("rodape")
+        .classList.remove("hidden");
+
+      document
+        .getElementById("codigo")
+        .focus();
+
+    };
+
+
+    /* EXPORTAR EXCEL */
+
+    function exportarExcel() {
+
+      /*
+        Como agora somente códigos AD
+        são aceitos, todos os registros
+        vão para uma única coluna.
+      */
+
+      const linhas = [
+
+        ["CODIGO REDESPACHO"],
+
+        ...dados.map(
+          d => [d.codigo]
+        )
+
+      ];
+
+
+      const worksheet =
+        XLSX.utils.aoa_to_sheet(
+          linhas
+        );
+
+
+      const workbook =
+        XLSX.utils.book_new();
+
+
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "INVENTARIO"
+      );
+
+
+      /* Data e hora */
+
+      const agora =
+        new Date();
+
+      const dia =
+        String(
+          agora.getDate()
+        ).padStart(2, "0");
+
+      const mes =
+        String(
+          agora.getMonth() + 1
+        ).padStart(2, "0");
+
+      const ano =
+        agora.getFullYear();
+
+      const hora =
+        String(
+          agora.getHours()
+        ).padStart(2, "0");
+
+      const minuto =
+        String(
+          agora.getMinutes()
+        ).padStart(2, "0");
+
+      const segundo =
+        String(
+          agora.getSeconds()
+        ).padStart(2, "0");
+
+
+      /* Formatar texto */
+
+      function formatarTexto(texto) {
+
+        return texto
+
+          .normalize("NFD")
+
+          .replace(
+            /[\u0300-\u036f]/g,
+            ""
+          )
+
+          .replace(
+            /[^a-zA-Z0-9]/g,
+            "-"
+          )
+
+          .replace(
+            /-+/g,
+            "-"
+          )
+
+          .replace(
+            /^-|-$/g,
+            ""
+          )
+
+          .toUpperCase();
+
+      }
+
+
+      /* Nome do auditor */
+
+      const baseNome =
+        formatarTexto(
+          selectBase.value ||
+          "SEM-BASE"
+        );
+
+
+      /* Nome do fluxo */
+
+      const setorNome =
+        formatarTexto(
+          selectSetor.value ||
+          "SEM-SETOR"
+        );
+
+
+      /* Nome final do arquivo */
+
+      const nomeArquivo =
+        `INVENTARIO-${baseNome}-${setorNome}-${dia}-${mes}-${ano}-${hora}h${minuto}m${segundo}s.xlsx`;
+
+
+      /* Baixar Excel */
+
+      XLSX.writeFile(
+        workbook,
+        nomeArquivo
+      );
+
+    }
+
+
+    /* BOTÃO EXPORTAR */
+
+    botaoExportar.onclick = () => {
+
+      confirmacaoExportar.style.display =
+        "flex";
+
+    };
+
+
+    /* EXPORTAR DENTRO DA CONSULTA */
+
+    botaoExportarModal.onclick = () => {
+
+      confirmacaoExportar.style.display =
+        "flex";
+
+    };
+
+
+    /* CONFIRMAR EXPORTAÇÃO */
+
+    btnSimExportar.onclick = () => {
+
+      exportarExcel();
+
+
+      /* Limpar dados */
+
+      dados = [];
+
+      salvarDados();
+
+
+      /* Limpar último código */
+
+      ultimoCodigo.textContent =
+        "-";
+
+
+      /* Limpar auditor e fluxo */
+
+      limparUltimosSelects();
+
+      carregarUltimosSelects();
+
+
+      /* Atualizar tela */
+
+      atualizarUI();
+
+
+      /* Fechar confirmação */
+
+      confirmacaoExportar.style.display =
+        "none";
+
+    };
+
+
+    /* CANCELAR EXPORTAÇÃO */
+
+    btnNaoExportar.onclick = () => {
+
+      confirmacaoExportar.style.display =
+        "none";
+
+    };
+
+
+    /* BOTÃO LIMPAR */
+
+    botaoLimpar.onclick = () => {
+
+      confirmacaoLimpar.style.display =
+        "flex";
+
+    };
+
+
+    /* CONFIRMAR LIMPEZA */
+
+    btnSimLimpar.onclick = () => {
+
+      dados = [];
+
+      salvarDados();
+
+
+      ultimoCodigo.textContent =
+        "-";
+
+
+      limparUltimosSelects();
+
+      carregarUltimosSelects();
+
+
+      atualizarUI();
+
+
+      confirmacaoLimpar.style.display =
+        "none";
+
+    };
+
+
+    /* CANCELAR LIMPEZA */
+
+    btnNaoLimpar.onclick = () => {
+
+      confirmacaoLimpar.style.display =
+        "none";
+
+    };
+
+
+    /* INICIALIZAÇÃO */
+
+    carregarUltimosSelects();
+
+    atualizarUI();
+
+  </script>
+
+</body>
+</html>
