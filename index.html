@@ -903,6 +903,8 @@
 
       /* Validar código */
 
+            /* VALIDAR CÓDIGO */
+
       const codigo =
         processarCodigoBipado(codigoBipado);
 
@@ -910,9 +912,31 @@
       if (!codigo) {
 
         tocarErro();
-        mostrarCodigoIncorreto(
-          codigoBipado
-        );
+        mostrarCodigoIncorreto(codigoBipado);
+
+        return;
+
+      }
+
+
+      /* BLOQUEAR CARACTERES ESPECIAIS */
+
+      if (!/^[A-Z0-9]+$/.test(codigo)) {
+
+        tocarErro();
+        mostrarCodigoIncorreto(codigo);
+
+        return;
+
+      }
+
+
+      /* EXIGIR QUE O CÓDIGO TERMINE COM TX */
+
+      if (!codigo.endsWith("TX")) {
+
+        tocarErro();
+        mostrarCodigoIncorreto(codigo);
 
         return;
 
