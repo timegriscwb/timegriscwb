@@ -197,7 +197,33 @@
       margin-top: 20px;
       font-size: 16px;
       font-weight: bold;
+      padding-bottom: 10px;
+    }
+
+    /* Botão pequeno inferior para TRATATIVA NC */
+    #tratativa-nc-container {
+      margin-top: 6px;
       padding-bottom: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-tratativa-nc {
+      display: inline-block;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      text-decoration: none;
+      color: #333;
+      background-color: #ffffff;
+      border: 1px solid #888;
+      border-radius: 4px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-tratativa-nc:hover {
+      background-color: #e6e6e6;
+      color: #000;
     }
 
     /* Modais de confirmação */
@@ -450,6 +476,13 @@
     <span id="restantes">2500</span>
   </div>
 
+  <!-- BOTÃO INFERIOR TRATATIVA NC -->
+  <div id="tratativa-nc-container">
+    <a href="tratativa-nc/tratativaNC.html" class="btn-tratativa-nc">
+      TRATATIVA NC - Auditoria
+    </a>
+  </div>
+
   <!-- CONFIRMAÇÃO EXPORTAR -->
   <div id="confirmacao-exportar">
 
@@ -576,6 +609,9 @@
 
     const botaoLimpar =
       document.getElementById("botao-limpar");
+
+    const tratativaNcContainer =
+      document.getElementById("tratativa-nc-container");
 
     const confirmacaoExportar =
       document.getElementById("confirmacao-exportar");
@@ -872,481 +908,4 @@
       const setor =
         selectSetor.value;
 
-      const codigoBipado =
-        document
-          .getElementById("codigo")
-          .value
-          .trim()
-          .toUpperCase();
-
-
-      /* Verificar auditor e fluxo */
-
-      if (!base || !setor) {
-
-        erroMsg.textContent =
-          "Por favor, selecione o AUDITOR e o FLUXO.";
-
-        return;
-
-      }
-
-
-      const somErro = new Audio('sound/failed.wav');
-
-      function tocarErro() {
-        somErro.currentTime = 0; // Garante que o som reinicie se bipar rápido
-        somErro.play().catch(err => console.warn('Áudio bloqueado:', err));
-      }
-
-
-
-      /* Validar código */
-
-            /* VALIDAR CÓDIGO */
-
-      const codigo =
-        processarCodigoBipado(codigoBipado);
-
-
-      if (!codigo) {
-
-        tocarErro();
-        mostrarCodigoIncorreto(codigoBipado);
-
-        return;
-
-      }
-
-
-      /* BLOQUEAR CARACTERES ESPECIAIS */
-
-      if (!/^[A-Z0-9]+$/.test(codigo)) {
-
-        tocarErro();
-        mostrarCodigoIncorreto(codigo);
-
-        return;
-
-      }
-
-
-      /* EXIGIR QUE O CÓDIGO TERMINE COM TX */
-
-      if (!codigo.endsWith("TX")) {
-
-        tocarErro();
-        mostrarCodigoIncorreto(codigo);
-
-        return;
-
-      }
-
-
-      /* Verificar duplicidade */
-
-      if (
-        dados.some(
-          d => d.codigo === codigo
-        )
-      ) {
-
-        tocarErro();
-        mostrarCodigoDuplicado(
-          codigo
-        );
-
-        return;
-
-      }
-
-
-      /* Verificar limite */
-
-      if (dados.length >= LIMITE) {
-
-        erroMsg.textContent =
-          "Limite atingido, não é possível adicionar mais.";
-
-        return;
-
-      }
-
-
-      /* Data e hora */
-
-      const dataHora =
-        new Date().toLocaleString("pt-BR");
-
-
-      /* Adicionar registro */
-
-      dados.push({
-
-        base: base,
-
-        setor: setor,
-
-        codigo: codigo,
-
-        dataHora: dataHora
-
-      });
-
-
-      /* Salvar */
-
-      salvarDados();
-
-
-      /* Mostrar último código */
-
-      ultimoCodigo.textContent =
-        codigo;
-
-
-      /* Limpar campo */
-
-      document.getElementById(
-        "codigo"
-      ).value = "";
-
-
-      /* Salvar auditor e fluxo */
-
-      salvarUltimosSelects();
-
-
-      /* Atualizar tela */
-
-      atualizarUI();
-
-    });
-
-
-    /* ABRIR CONSULTA */
-
-    botaoTabela.onclick = () => {
-
-      modalTabela.style.display =
-        "flex";
-
-      form.classList.add("hidden");
-
-      botaoTabela.classList.add("hidden");
-
-      botaoExportar.classList.add("hidden");
-
-      botaoLimpar.classList.add("hidden");
-
-      document
-        .getElementById("top-info")
-        .classList.add("hidden");
-
-      document
-        .getElementById("rodape")
-        .classList.add("hidden");
-
-      erroMsg.textContent = "";
-
-      limiteMsg.textContent = "";
-
-    };
-
-
-    /* VOLTAR DA CONSULTA */
-
-    botaoOcultar.onclick = () => {
-
-      modalTabela.style.display =
-        "none";
-
-      form.classList.remove("hidden");
-
-      botaoTabela.classList.remove("hidden");
-
-      botaoExportar.classList.remove("hidden");
-
-      botaoLimpar.classList.remove("hidden");
-
-      document
-        .getElementById("top-info")
-        .classList.remove("hidden");
-
-      document
-        .getElementById("rodape")
-        .classList.remove("hidden");
-
-      document
-        .getElementById("codigo")
-        .focus();
-
-    };
-
-
-    /* EXPORTAR EXCEL */
-
-    function exportarExcel() {
-
-      /*
-        Como agora somente códigos AD
-        são aceitos, todos os registros
-        vão para uma única coluna.
-      */
-
-      const linhas = [
-
-        ["CODIGO REDESPACHO"],
-
-        ...dados.map(
-          d => [d.codigo]
-        )
-
-      ];
-
-
-      const worksheet =
-        XLSX.utils.aoa_to_sheet(
-          linhas
-        );
-
-
-      const workbook =
-        XLSX.utils.book_new();
-
-
-      XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "INVENTARIO"
-      );
-
-
-      /* Data e hora */
-
-      const agora =
-        new Date();
-
-      const dia =
-        String(
-          agora.getDate()
-        ).padStart(2, "0");
-
-      const mes =
-        String(
-          agora.getMonth() + 1
-        ).padStart(2, "0");
-
-      const ano =
-        agora.getFullYear();
-
-      const hora =
-        String(
-          agora.getHours()
-        ).padStart(2, "0");
-
-      const minuto =
-        String(
-          agora.getMinutes()
-        ).padStart(2, "0");
-
-      const segundo =
-        String(
-          agora.getSeconds()
-        ).padStart(2, "0");
-
-
-      /* Formatar texto */
-
-      function formatarTexto(texto) {
-
-        return texto
-
-          .normalize("NFD")
-
-          .replace(
-            /[\u0300-\u036f]/g,
-            ""
-          )
-
-          .replace(
-            /[^a-zA-Z0-9]/g,
-            "-"
-          )
-
-          .replace(
-            /-+/g,
-            "-"
-          )
-
-          .replace(
-            /^-|-$/g,
-            ""
-          )
-
-          .toUpperCase();
-
-      }
-
-
-      /* Nome do auditor */
-
-      const baseNome =
-        formatarTexto(
-          selectBase.value ||
-          "SEM-BASE"
-        );
-
-
-      /* Nome do fluxo */
-
-      const setorNome =
-        formatarTexto(
-          selectSetor.value ||
-          "SEM-SETOR"
-        );
-
-
-      /* Nome final do arquivo */
-
-      const nomeArquivo =
-        `INVENTARIO-${baseNome}-${setorNome}-${dia}-${mes}-${ano}-${hora}h${minuto}m${segundo}s.xlsx`;
-
-
-      /* Baixar Excel */
-
-      XLSX.writeFile(
-        workbook,
-        nomeArquivo
-      );
-
-    }
-
-
-    /* BOTÃO EXPORTAR */
-
-    botaoExportar.onclick = () => {
-
-      confirmacaoExportar.style.display =
-        "flex";
-
-    };
-
-
-    /* EXPORTAR DENTRO DA CONSULTA */
-
-    botaoExportarModal.onclick = () => {
-
-      confirmacaoExportar.style.display =
-        "flex";
-
-    };
-
-
-    /* CONFIRMAR EXPORTAÇÃO */
-
-    btnSimExportar.onclick = () => {
-
-      exportarExcel();
-
-
-      /* Limpar dados */
-
-      dados = [];
-
-      salvarDados();
-
-
-      /* Limpar último código */
-
-      ultimoCodigo.textContent =
-        "-";
-
-
-      /* Limpar auditor e fluxo */
-
-      limparUltimosSelects();
-
-      carregarUltimosSelects();
-
-
-      /* Atualizar tela */
-
-      atualizarUI();
-
-
-      /* Fechar confirmação */
-
-      confirmacaoExportar.style.display =
-        "none";
-
-    };
-
-
-    /* CANCELAR EXPORTAÇÃO */
-
-    btnNaoExportar.onclick = () => {
-
-      confirmacaoExportar.style.display =
-        "none";
-
-    };
-
-
-    /* BOTÃO LIMPAR */
-
-    botaoLimpar.onclick = () => {
-
-      confirmacaoLimpar.style.display =
-        "flex";
-
-    };
-
-
-    /* CONFIRMAR LIMPEZA */
-
-    btnSimLimpar.onclick = () => {
-
-      dados = [];
-
-      salvarDados();
-
-
-      ultimoCodigo.textContent =
-        "-";
-
-
-      limparUltimosSelects();
-
-      carregarUltimosSelects();
-
-
-      atualizarUI();
-
-
-      confirmacaoLimpar.style.display =
-        "none";
-
-    };
-
-
-    /* CANCELAR LIMPEZA */
-
-    btnNaoLimpar.onclick = () => {
-
-      confirmacaoLimpar.style.display =
-        "none";
-
-    };
-
-
-    /* INICIALIZAÇÃO */
-
-    carregarUltimosSelects();
-
-    atualizarUI();
-
-  </script>
-
-</body>
-</html>
+      const codigoBipado
