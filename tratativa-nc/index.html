@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+  <title>AUDITORIA TRATATIVA NC</title>
+
+  <!-- Biblioteca SheetJS para gerar Excel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    @property --ang-botao {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 135deg;
+    }
+
+    :root {
+      --grad-principal: linear-gradient(135deg, #002057 0%, #C71700 100%);
+      --grad-suave: linear-gradient(135deg, rgba(0, 32, 87, 0.08) 0%, rgba(199, 23, 0, 0.08) 100%);
+      --azul-escuro: #002057;
+      --vermelho-escuro: #C71700;
+      --fundo: #f3f5f9;
+      --card: #ffffff;
+      --texto: #141b2d;
+      --borda: #cbd5e1;
+    }
+
+    @keyframes modalScaleIn {
+      from {
+        transform: scale(0.92);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulseScale {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.03);
+      }
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0 0 24px 0;
+      background-color: var(--fundo);
+      background-image: radial-gradient(circle at top right, rgba(199, 23, 0, 0.06), transparent 45%),
+                        radial-gradient(circle at top left, rgba(0, 32, 87, 0.08), transparent 45%);
+      color: var(--texto);
+      box-sizing: border-box;
+      min-height: 100vh;
+    }
+
+    /* Banner sem alteração de tamanho ou animação */
+    .header-banner {
+      background: var(--grad-principal);
+      color: #ffffff;
+      padding: 20px 16px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 32, 87, 0.22);
+    }
+
+    .sub-banner {
+      background: var(--grad-suave);
+      color: var(--azul-escuro);
+      border: 1px solid rgba(0, 32, 87, 0.25);
+      border-radius: 8px;
+      max-width: 420px;
+      margin: 0 auto 18px auto;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      box-sizing: border-box;
+    }
+
+    #top-info {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-top: 3px solid transparent;
+      border-image: var(--grad-principal) 1;
+      max-width: 420px;
+      margin: 0 auto 20px auto;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 32, 87, 0.08);
+      transition: transform 0.2s ease;
+    }
+
+    #top-info:hover {
+      transform: scale(1.015);
+    }
+
+    #contador,
+    #ultimo-codigo,
+    #restantes {
+      background: var(--grad-principal);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    #contador:hover,
+    #ultimo-codigo:hover,
+    #restantes:hover {
+      transform: scale(1.08);
+    }
+
+    /* FORMULÁRIO */
+    .form-container {
+      display: block;
+      text-align: left;
+      margin: 0 auto 24px auto;
+      max-width: 420px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px;
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--borda);
+      box-shadow: 0 6px 18px rgba(0, 32, 87, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 7px;
+      font-size: 0.88rem;
+      letter-spacing: 0.4px;
+      background: var(--grad-principal);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      height: 40px;
+      font-size: 16px;
+      border: 1.5px solid var(--borda);
+      display: block;
+      margin: 0 auto;
+      box-sizing: border-box;
+      padding: 0 10px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--texto);
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select:hover,
+    input[type="text"]:hover {
+      transform: scale(1.01);
+      border-color: var(--azul-escuro);
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      outline: none;
+      transform: scale(1.015);
+      border-color: var(--vermelho-escuro);
+      box-shadow: 0 0 0 3px rgba(199, 23, 0, 0.14);
+    }
+
+    /* BOTÕES GERAIS */
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      box-sizing: border-box;
+      color: #ffffff;
+      background: var(--grad-principal);
+      box-shadow: 0 4px 10px rgba(0, 32, 87, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, --ang-botao 0.28s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: scale(1.04);
+      box-shadow: 0 6px 14px rgba(199, 23, 0, 0.26);
+      filter: brightness(1.06);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+      transform: scale(1);
+      box-shadow: none;
+    }
+
+    /* Botão enviar */
+    #btn-enviar {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      margin: 6px auto 12px auto;
+      padding: 12px 24px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      animation: pulseScale 3.2s ease-in-out infinite;
+    }
+
+    #btn-enviar:hover:not(:disabled) {
+      animation: none;
+      transform: scale(1.05);
+    }
+
+    /* Botões principais: Consultar, Exportar e Limpar */
+    #botoes-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      max-width: 460px;
+      margin: 0 auto 24px auto;
+      padding: 0 12px;
+      box-sizing: border-box;
+    }
+
+    #botoes-container button,
+    #botao-exportar-modal {
+      --ang-botao: 135deg;
+      background: linear-gradient(var(--ang-botao), #002057 0%, #C71700 100%);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, --ang-botao 0.28s ease-out;
+    }
+
+    #botoes-container button:hover:not(:disabled),
+    #botao-exportar-modal:hover:not(:disabled) {
+      --ang-botao: 315deg;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, --ang-botao 0.2s ease-in;
+    }
+
+    #botoes-container button {
+      flex: 1;
+      max-width: 160px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    /* Tabela */
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 92%;
+      max-width: 920px;
+      margin: 0 auto 30px auto;
+      box-sizing: border-box;
+      font-size: 15px;
+      background-color: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 32, 87, 0.12);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 11px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--grad-principal);
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    tbody tr {
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--grad-suave);
+      transform: scale(1.005);
+    }
+
+    /* Modal da tabela */
+    #modal-tabela {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--fundo);
+      z-index: 1000;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding-top: 78px;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #modal-tabela #tabela {
+      flex: 0 0 auto;
+      margin-bottom: 30px;
+      animation: modalScaleIn 0.22s ease-out;
+    }
+
+    #modal-botoes-topo {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      z-index: 1100;
+      pointer-events: none;
+    }
+
+    #modal-botoes-topo button {
+      pointer-events: auto;
+      padding: 10px 24px;
+      font-size: 15px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mensagens */
+    #mensagem-erro,
+    #mensagem-limite {
+      font-weight: 700;
+      text-align: center;
+      font-size: 14px;
+      margin-top: 6px;
+      background: var(--grad-principal);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Rodapé */
+    #rodape {
+      display: inline-block;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      margin-top: 8px;
+      padding: 11px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 32, 87, 0.08);
+      transition: transform 0.2s ease;
+    }
+
+    #rodape:hover {
+      transform: scale(1.03);
+    }
+
+    /* Modais de confirmação */
+    #confirmacao-exportar,
+    #confirmacao-limpar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 32, 87, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #confirmacao-exportar > div,
+    #confirmacao-limpar > div {
+      background: var(--card);
+      padding: 24px 22px;
+      border-radius: 14px;
+      text-align: center;
+      max-width: 340px;
+      width: calc(100% - 32px);
+      box-sizing: border-box;
+      border-top: 4px solid var(--vermelho-escuro);
+      box-shadow: 0 14px 32px rgba(0, 32, 87, 0.28);
+      animation: modalScaleIn 0.2s ease-out;
+    }
+
+    #confirmacao-exportar p,
+    #confirmacao-limpar p {
+      margin-top: 0;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    #confirmacao-exportar button,
+    #confirmacao-limpar button {
+      margin: 12px 6px 0 6px;
+      width: 96px;
+      padding: 9px;
+    }
+
+    /* Modal código incorreto e duplicado */
+    #modal-codigo-incorreto,
+    #modal-codigo-duplicado {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 32, 87, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #modal-codigo-incorreto > div,
+    #modal-codigo-duplicado > div {
+      background: var(--card);
+      padding: 26px 22px;
+      border-radius: 14px;
+      text-align: center;
+      max-width: 420px;
+      width: calc(100% - 36px);
+      box-sizing: border-box;
+      border-top: 5px solid var(--vermelho-escuro);
+      box-shadow: 0 16px 36px rgba(0, 32, 87, 0.34);
+      animation: modalScaleIn 0.2s ease-out;
+    }
+
+    #modal-codigo-incorreto h3,
+    #modal-codigo-duplicado h3 {
+      background: var(--grad-principal);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-top: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    #modal-codigo-incorreto p,
+    #modal-codigo-duplicado p {
+      font-size: 16px;
+      font-weight: 700;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    #fechar-codigo-incorreto,
+    #fechar-codigo-duplicado {
+      margin-top: 12px;
+      width: 150px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header-banner">
+    AUDITORIA - TRATATIVA NC
+  </div>
+
+  <div id="top-info">
+    QTD Bipada:
+    <span id="contador">0</span>
+    |
+    Último código:
+    <span id="ultimo-codigo">-</span>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <form class="form-container" id="meuFormulario">
+
+    <div class="form-group">
+      <label for="base">AUDITOR</label>
+
+      <select id="base" required>
+        <option value="" disabled selected>Selecione o RESPONSÁVEL</option>
+        <option>Mileni C P A</option>
+        <option>Nubia E R</option>
+        <option>Pablo J M</option>
+        <option>Mailen A C R</option>
+        <option>Kauany T P</option>
+        <option>Kauany K B D A</option>
+        <option>Samuel P M</option>
+        <option>Jean L T</option>
+        <option>Aura C V M</option>
+        <option>Elenice F O M</option>
+        <option>Rian L S</option>
+        <option>Rodrigo M G</option>
+        <option>Luis D R B</option>
+        <option>Isabelly A O B</option>
+        <option>Jetsaias V O A</option>
+        <option>Rayssa C C M</option>
+        <option>M Cristina M R</option>
+        <option>ARROZ DOCE</option>
+        <option>OUTROS ESCREVER APOS BAIXAR A PLANILHA</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="codigo">CODIGO</label>
+
+      <input
+        type="text"
+        id="codigo"
+        required
+        autocomplete="off"
+      />
+    </div>
+
+    <button type="submit" id="btn-enviar">
+      ENVIAR
+    </button>
+
+    <div id="mensagem-erro"></div>
+    <div id="mensagem-limite"></div>
+
+  </form>
+
+  <!-- BOTÕES -->
+  <div id="botoes-container">
+
+    <button id="botao-tabela" type="button">
+      Consultar Peças
+    </button>
+
+    <button id="botao-exportar" type="button">
+      Exportar Excel
+    </button>
+
+    <button id="botao-limpar" type="button">
+      Limpar tudo
+    </button>
+
+  </div>
+
+  <!-- MODAL DA TABELA -->
+  <div id="modal-tabela">
+
+    <div id="modal-botoes-topo">
+
+      <button id="botao-ocultar" type="button">
+        Voltar
+      </button>
+
+      <button id="botao-exportar-modal" type="button">
+        Exportar Excel
+      </button>
+
+    </div>
+
+    <table id="tabela">
+
+      <thead>
+        <tr>
+          <th>AUDITOR</th>
+          <th>FOCO</th>
+          <th>CODIGO</th>
+          <th>Data/Hora</th>
+        </tr>
+      </thead>
+
+      <tbody></tbody>
+
+    </table>
+
+  </div>
+
+  <!-- RODAPÉ -->
+  <div id="rodape">
+    Restantes:
+    <span id="restantes">2500</span>
+  </div>
+
+  <!-- CONFIRMAÇÃO EXPORTAR -->
+  <div id="confirmacao-exportar">
+    <div>
+      <p>
+        Após exportar a auditoria será reiniciada.
+        Deseja continuar?
+      </p>
+      <button id="confirmar-sim-exportar" type="button">Sim</button>
+      <button id="confirmar-nao-exportar" type="button">Não</button>
+    </div>
+  </div>
+
+  <!-- CONFIRMAÇÃO LIMPAR -->
+  <div id="confirmacao-limpar">
+    <div>
+      <p>
+        Todos os dados serão apagados.
+        Deseja continuar?
+      </p>
+      <button id="confirmar-sim-limpar" type="button">Sim</button>
+      <button id="confirmar-nao-limpar" type="button">Não</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÓDIGO INCORRETO -->
+  <div id="modal-codigo-incorreto">
+    <div>
+      <h3>CÓDIGO INCORRETO</h3>
+      <p id="texto-codigo-incorreto">
+        O código bipado não é permitido.
+      </p>
+      <button id="fechar-codigo-incorreto" type="button">FECHAR</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÓDIGO DUPLICADO -->
+  <div id="modal-codigo-duplicado">
+    <div>
+      <h3>CÓDIGO JÁ BIPADO</h3>
+      <p id="texto-codigo-duplicado">
+        Este código já foi registrado na auditoria.
+      </p>
+      <button id="fechar-codigo-duplicado" type="button">FECHAR</button>
+    </div>
+  </div>
+
+  <script>
+    const FOCO_AUDITORIA = "TRATATIVA NC";
+    const LIMITE = 2500;
+
+    const form = document.getElementById("meuFormulario");
+    const tabelaBody = document.querySelector("#tabela tbody");
+    const contador = document.getElementById("contador");
+    const ultimoCodigo = document.getElementById("ultimo-codigo");
+    const restantes = document.getElementById("restantes");
+    const btnEnviar = document.getElementById("btn-enviar");
+    const erroMsg = document.getElementById("mensagem-erro");
+    const limiteMsg = document.getElementById("mensagem-limite");
+    const modalTabela = document.getElementById("modal-tabela");
+    const botaoTabela = document.getElementById("botao-tabela");
+    const botaoOcultar = document.getElementById("botao-ocultar");
+    const botaoExportar = document.getElementById("botao-exportar");
+    const botaoExportarModal = document.getElementById("botao-exportar-modal");
+    const botaoLimpar = document.getElementById("botao-limpar");
+    const confirmacaoExportar = document.getElementById("confirmacao-exportar");
+    const btnSimExportar = document.getElementById("confirmar-sim-exportar");
+    const btnNaoExportar = document.getElementById("confirmar-nao-exportar");
+    const confirmacaoLimpar = document.getElementById("confirmacao-limpar");
+    const btnSimLimpar = document.getElementById("confirmar-sim-limpar");
+    const btnNaoLimpar = document.getElementById("confirmar-nao-limpar");
+    const modalCodigoIncorreto = document.getElementById("modal-codigo-incorreto");
+    const textoCodigoIncorreto = document.getElementById("texto-codigo-incorreto");
+    const fecharCodigoIncorreto = document.getElementById("fechar-codigo-incorreto");
+    const modalCodigoDuplicado = document.getElementById("modal-codigo-duplicado");
+    const textoCodigoDuplicado = document.getElementById("texto-codigo-duplicado");
+    const fecharCodigoDuplicado = document.getElementById("fechar-codigo-duplicado");
+    const selectBase = document.getElementById("base");
+
+    let dados = JSON.parse(localStorage.getItem("dadosTratativaNC") || "[]");
+
+    function salvarDados() {
+      localStorage.setItem("dadosTratativaNC", JSON.stringify(dados));
+    }
+
+    function salvarUltimoResponsavel() {
+      localStorage.setItem("ultimoResponsavelNC", selectBase.value);
+    }
+
+    function limparUltimoResponsavel() {
+      localStorage.removeItem("ultimoResponsavelNC");
+    }
+
+    function carregarUltimoResponsavel() {
+      const salvo = localStorage.getItem("ultimoResponsavelNC");
+      selectBase.value = salvo ? salvo : "";
+    }
+
+    function atualizarUI() {
+      tabelaBody.innerHTML = "";
+
+      dados.forEach(d => {
+        const row = tabelaBody.insertRow();
+        row.insertCell(0).textContent = d.responsavel;
+        row.insertCell(1).textContent = d.foco;
+        row.insertCell(2).textContent = d.codigo;
+        row.insertCell(3).textContent = d.dataHora;
+      });
+
+      contador.textContent = dados.length;
+      restantes.textContent = LIMITE - dados.length;
+
+      if (dados.length >= LIMITE) {
+        btnEnviar.disabled = true;
+        limiteMsg.textContent = "Limite atingido, para continuar, exporte os dados inseridos até agora.";
+      } else {
+        btnEnviar.disabled = false;
+        limiteMsg.textContent = "";
+      }
+    }
+
+    function processarCodigoBipado(codigoOriginal) {
+      const codigo = codigoOriginal.trim().toUpperCase();
+      const encontradoAD = codigo.match(/AD\d+BR/);
+
+      if (encontradoAD) {
+        return encontradoAD[0];
+      }
+
+      if (codigo.length >= 9 && codigo.length <= 15) {
+        return codigo;
+      }
+
+      return null;
+    }
+
+    function mostrarCodigoIncorreto(codigo) {
+      textoCodigoIncorreto.textContent =
+        `Código não permitido: ${codigo}. Feche esta mensagem para continuar a auditoria.`;
+      modalCodigoIncorreto.style.display = "flex";
+      setTimeout(() => fecharCodigoIncorreto.focus(), 0);
+    }
+
+    fecharCodigoIncorreto.onclick = () => {
+      modalCodigoIncorreto.style.display = "none";
+      const campoCodigo = document.getElementById("codigo");
+      campoCodigo.value = "";
+      campoCodigo.focus();
+    };
+
+    function mostrarCodigoDuplicado(codigo) {
+      textoCodigoDuplicado.textContent =
+        `O código ${codigo} já foi bipado anteriormente.`;
+      modalCodigoDuplicado.style.display = "flex";
+      setTimeout(() => fecharCodigoDuplicado.focus(), 0);
+    }
+
+    fecharCodigoDuplicado.onclick = () => {
+      modalCodigoDuplicado.style.display = "none";
+      const campoCodigo = document.getElementById("codigo");
+      campoCodigo.value = "";
+      campoCodigo.focus();
+    };
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      erroMsg.textContent = "";
+
+      const responsavel = selectBase.value.trim();
+      const codigoBipado = document.getElementById("codigo").value.trim().toUpperCase();
+
+      if (!responsavel) {
+        erroMsg.textContent = "Por favor, selecione o AUDITOR.";
+        return;
+      }
+
+      const somErro = new Audio("sound/failed.wav");
+      function tocarErro() {
+        somErro.currentTime = 0;
+        somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
+      }
+
+      const codigo = processarCodigoBipado(codigoBipado);
+
+      if (!codigo) {
+        tocarErro();
+        mostrarCodigoIncorreto(codigoBipado);
+        return;
+      }
+
+      if (!/^[A-Z0-9]+$/.test(codigo)) {
+        tocarErro();
+        mostrarCodigoIncorreto(codigo);
+        return;
+      }
+
+      if (!codigo.endsWith("TX")) {
+        tocarErro();
+        mostrarCodigoIncorreto(codigo);
+        return;
+      }
+
+      if (dados.some(d => d.codigo === codigo)) {
+        tocarErro();
+        mostrarCodigoDuplicado(codigo);
+        return;
+      }
+
+      if (dados.length >= LIMITE) {
+        erroMsg.textContent = "Limite atingido, não é possível adicionar mais.";
+        return;
+      }
+
+      const dataHora = new Date().toLocaleString("pt-BR");
+
+      dados.push({
+        responsavel: responsavel,
+        foco: FOCO_AUDITORIA,
+        codigo: codigo,
+        dataHora: dataHora
+      });
+
+      salvarDados();
+      ultimoCodigo.textContent = codigo;
+      document.getElementById("codigo").value = "";
+      salvarUltimoResponsavel();
+      atualizarUI();
+    });
+
+    botaoTabela.onclick = () => {
+      modalTabela.style.display = "flex";
+      form.classList.add("hidden");
+      botaoTabela.classList.add("hidden");
+      botaoExportar.classList.add("hidden");
+      botaoLimpar.classList.add("hidden");
+      document.getElementById("top-info").classList.add("hidden");
+      document.getElementById("rodape").classList.add("hidden");
+      erroMsg.textContent = "";
+      limiteMsg.textContent = "";
+    };
+
+    botaoOcultar.onclick = () => {
+      modalTabela.style.display = "none";
+      form.classList.remove("hidden");
+      botaoTabela.classList.remove("hidden");
+      botaoExportar.classList.remove("hidden");
+      botaoLimpar.classList.remove("hidden");
+      document.getElementById("top-info").classList.remove("hidden");
+      document.getElementById("rodape").classList.remove("hidden");
+      document.getElementById("codigo").focus();
+    };
+
+    function formatarDataHoraDDMMYY24H(data) {
+      const dia = String(data.getDate()).padStart(2, "0");
+      const mes = String(data.getMonth() + 1).padStart(2, "0");
+      const ano = String(data.getFullYear()).slice(-2);
+      const hora = String(data.getHours()).padStart(2, "0");
+      const minuto = String(data.getMinutes()).padStart(2, "0");
+      return `${dia}-${mes}-${ano} ${hora}:${minuto}`;
+    }
+
+    function limparNomeArquivo(nome) {
+      return nome.replace(/[\\:*?"<>|]/g, "-").trim();
+    }
+
+    function exportarExcel() {
+      const linhas = dados.map(d => [d.codigo]);
+
+      const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "TRATATIVA NC");
+
+      const dataHoraFormatada = formatarDataHoraDDMMYY24H(new Date());
+      const responsavel = (selectBase.value || "SEM RESPONSAVEL").trim();
+
+      const nomeBruto = `TRATATIVA NC ${dataHoraFormatada} por ${responsavel} - Favor colocar na planilha de tratativa NC e comentar.xlsx`;
+      const nomeArquivo = limparNomeArquivo(nomeBruto);
+
+      XLSX.writeFile(workbook, nomeArquivo);
+    }
+
+    botaoExportar.onclick = () => {
+      confirmacaoExportar.style.display = "flex";
+    };
+
+    botaoExportarModal.onclick = () => {
+      confirmacaoExportar.style.display = "flex";
+    };
+
+    btnSimExportar.onclick = () => {
+      exportarExcel();
+
+      dados = [];
+      salvarDados();
+      ultimoCodigo.textContent = "-";
+      limparUltimoResponsavel();
+      carregarUltimoResponsavel();
+      atualizarUI();
+      confirmacaoExportar.style.display = "none";
+    };
+
+    btnNaoExportar.onclick = () => {
+      confirmacaoExportar.style.display = "none";
+    };
+
+    botaoLimpar.onclick = () => {
+      confirmacaoLimpar.style.display = "flex";
+    };
+
+    btnSimLimpar.onclick = () => {
+      dados = [];
+      salvarDados();
+      ultimoCodigo.textContent = "-";
+      limparUltimoResponsavel();
+      carregarUltimoResponsavel();
+      atualizarUI();
+      confirmacaoLimpar.style.display = "none";
+    };
+
+    btnNaoLimpar.onclick = () => {
+      confirmacaoLimpar.style.display = "none";
+    };
+
+    carregarUltimoResponsavel();
+    atualizarUI();
+  </script>
+
+</body>
+</html>
