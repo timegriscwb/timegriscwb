@@ -38,6 +38,17 @@
       }
     }
 
+    @keyframes alertaSlideIn {
+      from {
+        transform: translateY(-6px) scale(0.98);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
     @keyframes pulseScale {
       0%, 100% {
         transform: scale(1);
@@ -91,7 +102,7 @@
       border-top: 3px solid transparent;
       border-image: var(--grad-principal) 1;
       max-width: 420px;
-      margin: 0 auto 20px auto;
+      margin: 0 auto 14px auto;
       padding: 12px 16px;
       border-radius: 10px;
       font-size: 15px;
@@ -120,6 +131,79 @@
     #ultimo-codigo:hover,
     #restantes:hover {
       transform: scale(1.08);
+    }
+
+    /* ALERTA INLINE VISÍVEL (NÃO BLOQUEIA A AUDITORIA) */
+    #alerta-bipagem {
+      display: none;
+      max-width: 420px;
+      width: calc(100% - 24px);
+      margin: 0 auto 16px auto;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: left;
+      box-sizing: border-box;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-left: 5px solid var(--vermelho-escuro);
+      box-shadow: 0 6px 18px rgba(0, 32, 87, 0.12);
+      animation: alertaSlideIn 0.2s ease-out;
+    }
+
+    #alerta-bipagem.alerta-duplicado {
+      border-left-color: var(--azul-escuro);
+    }
+
+    .alerta-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    #alerta-titulo {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: var(--grad-principal);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    #alerta-texto {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--texto);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    #alerta-sub {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    #fechar-alerta-bipagem {
+      background: var(--grad-suave);
+      color: var(--texto);
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    #fechar-alerta-bipagem:hover {
+      transform: scale(1.06);
+      box-shadow: none;
     }
 
     /* FORMULÁRIO */
@@ -434,61 +518,6 @@
       padding: 9px;
     }
 
-    /* Modal código incorreto e duplicado */
-    #modal-codigo-incorreto,
-    #modal-codigo-duplicado {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 32, 87, 0.65);
-      backdrop-filter: blur(2px);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #modal-codigo-incorreto > div,
-    #modal-codigo-duplicado > div {
-      background: var(--card);
-      padding: 26px 22px;
-      border-radius: 14px;
-      text-align: center;
-      max-width: 420px;
-      width: calc(100% - 36px);
-      box-sizing: border-box;
-      border-top: 5px solid var(--vermelho-escuro);
-      box-shadow: 0 16px 36px rgba(0, 32, 87, 0.34);
-      animation: modalScaleIn 0.2s ease-out;
-    }
-
-    #modal-codigo-incorreto h3,
-    #modal-codigo-duplicado h3 {
-      background: var(--grad-principal);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin-top: 0;
-      font-size: 19px;
-      font-weight: 800;
-    }
-
-    #modal-codigo-incorreto p,
-    #modal-codigo-duplicado p {
-      font-size: 16px;
-      font-weight: 700;
-      word-break: break-word;
-      line-height: 1.4;
-    }
-
-    #fechar-codigo-incorreto,
-    #fechar-codigo-duplicado {
-      margin-top: 12px;
-      width: 150px;
-    }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -510,6 +539,16 @@
     |
     Último código:
     <span id="ultimo-codigo">-</span>
+  </div>
+
+  <!-- ALERTA INLINE VISÍVEL (PERMITE CONTINUAR AUDITANDO) -->
+  <div id="alerta-bipagem" role="alert" aria-live="assertive">
+    <div class="alerta-topo">
+      <span id="alerta-titulo">CÓDIGO INCORRETO</span>
+      <button id="fechar-alerta-bipagem" type="button" title="Ocultar aviso">×</button>
+    </div>
+    <p id="alerta-texto"></p>
+    <p id="alerta-sub">Por favor, tente bipar o código novamente.</p>
   </div>
 
   <!-- FORMULÁRIO -->
@@ -641,28 +680,6 @@
     </div>
   </div>
 
-  <!-- MODAL CÓDIGO INCORRETO -->
-  <div id="modal-codigo-incorreto">
-    <div>
-      <h3>CÓDIGO INCORRETO</h3>
-      <p id="texto-codigo-incorreto">
-        O código bipado não é permitido.
-      </p>
-      <button id="fechar-codigo-incorreto" type="button">FECHAR</button>
-    </div>
-  </div>
-
-  <!-- MODAL CÓDIGO DUPLICADO -->
-  <div id="modal-codigo-duplicado">
-    <div>
-      <h3>CÓDIGO JÁ BIPADO</h3>
-      <p id="texto-codigo-duplicado">
-        Este código já foi registrado na auditoria.
-      </p>
-      <button id="fechar-codigo-duplicado" type="button">FECHAR</button>
-    </div>
-  </div>
-
   <script>
     const FOCO_AUDITORIA = "TRATATIVA NC";
     const LIMITE = 2500;
@@ -687,12 +704,10 @@
     const confirmacaoLimpar = document.getElementById("confirmacao-limpar");
     const btnSimLimpar = document.getElementById("confirmar-sim-limpar");
     const btnNaoLimpar = document.getElementById("confirmar-nao-limpar");
-    const modalCodigoIncorreto = document.getElementById("modal-codigo-incorreto");
-    const textoCodigoIncorreto = document.getElementById("texto-codigo-incorreto");
-    const fecharCodigoIncorreto = document.getElementById("fechar-codigo-incorreto");
-    const modalCodigoDuplicado = document.getElementById("modal-codigo-duplicado");
-    const textoCodigoDuplicado = document.getElementById("texto-codigo-duplicado");
-    const fecharCodigoDuplicado = document.getElementById("fechar-codigo-duplicado");
+    const alertaBipagem = document.getElementById("alerta-bipagem");
+    const alertaTitulo = document.getElementById("alerta-titulo");
+    const alertaTexto = document.getElementById("alerta-texto");
+    const fecharAlertaBipagem = document.getElementById("fechar-alerta-bipagem");
     const selectBase = document.getElementById("base");
 
     let dados = JSON.parse(localStorage.getItem("dadosTratativaNC") || "[]");
@@ -737,6 +752,27 @@
       }
     }
 
+    function esconderAlertaBipagem() {
+      alertaBipagem.style.display = "none";
+      alertaBipagem.classList.remove("alerta-duplicado");
+    }
+
+    function exibirAlertaBipagem(titulo, mensagem, duplicado = false) {
+      alertaTitulo.textContent = titulo;
+      alertaTexto.textContent = mensagem;
+      alertaBipagem.classList.toggle("alerta-duplicado", duplicado);
+      alertaBipagem.style.display = "block";
+
+      const campoCodigo = document.getElementById("codigo");
+      campoCodigo.value = "";
+      campoCodigo.focus();
+    }
+
+    fecharAlertaBipagem.onclick = () => {
+      esconderAlertaBipagem();
+      document.getElementById("codigo").focus();
+    };
+
     function processarCodigoBipado(codigoOriginal) {
       const codigo = codigoOriginal.trim().toUpperCase();
       const encontradoAD = codigo.match(/AD\d+BR/);
@@ -753,32 +789,20 @@
     }
 
     function mostrarCodigoIncorreto(codigo) {
-      textoCodigoIncorreto.textContent =
-        `Código não permitido: ${codigo}. Feche esta mensagem para continuar a auditoria.`;
-      modalCodigoIncorreto.style.display = "flex";
-      setTimeout(() => fecharCodigoIncorreto.focus(), 0);
+      exibirAlertaBipagem(
+        "CÓDIGO INCORRETO",
+        `Código não permitido: ${codigo}.`,
+        false
+      );
     }
-
-    fecharCodigoIncorreto.onclick = () => {
-      modalCodigoIncorreto.style.display = "none";
-      const campoCodigo = document.getElementById("codigo");
-      campoCodigo.value = "";
-      campoCodigo.focus();
-    };
 
     function mostrarCodigoDuplicado(codigo) {
-      textoCodigoDuplicado.textContent =
-        `O código ${codigo} já foi bipado anteriormente.`;
-      modalCodigoDuplicado.style.display = "flex";
-      setTimeout(() => fecharCodigoDuplicado.focus(), 0);
+      exibirAlertaBipagem(
+        "CÓDIGO JÁ BIPADO",
+        `O código ${codigo} já foi registrado na auditoria.`,
+        true
+      );
     }
-
-    fecharCodigoDuplicado.onclick = () => {
-      modalCodigoDuplicado.style.display = "none";
-      const campoCodigo = document.getElementById("codigo");
-      campoCodigo.value = "";
-      campoCodigo.focus();
-    };
 
     form.addEventListener("submit", e => {
       e.preventDefault();
@@ -829,6 +853,8 @@
         return;
       }
 
+      esconderAlertaBipagem();
+
       const dataHora = new Date().toLocaleString("pt-BR");
 
       dados.push({
@@ -853,6 +879,7 @@
       botaoLimpar.classList.add("hidden");
       document.getElementById("top-info").classList.add("hidden");
       document.getElementById("rodape").classList.add("hidden");
+      alertaBipagem.classList.add("hidden");
       erroMsg.textContent = "";
       limiteMsg.textContent = "";
     };
@@ -865,6 +892,7 @@
       botaoLimpar.classList.remove("hidden");
       document.getElementById("top-info").classList.remove("hidden");
       document.getElementById("rodape").classList.remove("hidden");
+      alertaBipagem.classList.remove("hidden");
       document.getElementById("codigo").focus();
     };
 
@@ -913,6 +941,7 @@
       ultimoCodigo.textContent = "-";
       limparUltimoResponsavel();
       carregarUltimoResponsavel();
+      esconderAlertaBipagem();
       atualizarUI();
       confirmacaoExportar.style.display = "none";
     };
@@ -931,6 +960,7 @@
       ultimoCodigo.textContent = "-";
       limparUltimoResponsavel();
       carregarUltimoResponsavel();
+      esconderAlertaBipagem();
       atualizarUI();
       confirmacaoLimpar.style.display = "none";
     };
