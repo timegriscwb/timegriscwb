@@ -393,6 +393,29 @@
       font-size: 14px;
     }
 
+    /* Abas dentro do modal Consultar Peças */
+    #abas-categorias {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 92%;
+      max-width: 920px;
+      margin: 0 auto 16px auto;
+    }
+
+    .aba-categoria-btn {
+      padding: 9px 18px;
+      font-size: 14px;
+      opacity: 0.72;
+    }
+
+    .aba-categoria-btn.ativa {
+      opacity: 1;
+      outline: 2px solid #ffffff;
+      box-shadow: 0 8px 22px rgba(7, 52, 32, 0.36), 0 0 14px rgba(79, 125, 56, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
     /* Tabela Glass */
     table {
       border-collapse: separate;
@@ -643,6 +666,56 @@
     </div>
 
     <div class="form-group">
+      <label for="motorista">MOTORISTA</label>
+
+      <select id="motorista" required>
+        <option value="" disabled selected>Selecione o MOTORISTA</option>
+        <option>SEM ARQUIVO</option>
+        <option>MAGALU</option>
+        <option>AMAZON</option>
+        <option>GIGANTEC</option>
+        <option>AMAZON PCP</option>
+        <option>MADEIRA MADEIRA</option>
+        <option>TIKTOK</option>
+        <option>SHOPEE</option>
+        <option>REVERSA</option>
+        <option>POSITIVO</option>
+        <option>LUIZ NEVEZ</option>
+        <option>LEONARDO DE SOUZA</option>
+        <option>JOAO CARLOS</option>
+        <option>FABIANA ORTEGA</option>
+        <option>JOSE APARECIDO</option>
+        <option>RONI LEDSON</option>
+        <option>GABRIEL LUIS</option>
+        <option>GUILHERME RAFAEL</option>
+        <option>nrkfv</option>
+        <option>ELIAS BALDALIONE</option>
+        <option>ADILSON DE CARVALHO</option>
+        <option>sr</option>
+        <option>AMILCAR</option>
+        <option>LEANDRO MARTINS</option>
+        <option>GUILHERME DIAS</option>
+        <option>MARLOON DEYVERSON</option>
+        <option>FERNANDO HIAN</option>
+        <option>ABRAAO VINICIUS</option>
+        <option>MATHEUS NICOLLAS</option>
+        <option>MARCELO CARVALHO</option>
+        <option>JULIO CESAR</option>
+        <option>FABIANO GUIMARAES</option>
+        <option>LUCAS EDUARDO</option>
+        <option>EDUARDO AUGUSTO</option>
+        <option>IDELICIO QUEIROZ</option>
+        <option>JONY</option>
+        <option>SAYMON HENRIQUE</option>
+        <option>ACHILEU RODRIGUES</option>
+        <option>GUSTAVO JUSTINO</option>
+        <option>DAVID XAVIER</option>
+        <option>EDEMIL FRANCISCO</option>
+        <option>OUTRO</option>
+      </select>
+    </div>
+
+    <div class="form-group">
       <label for="codigo">CODIGO</label>
 
       <input
@@ -698,13 +771,26 @@
 
     </div>
 
+    <div id="abas-categorias" role="tablist" aria-label="Categorias da auditoria">
+      <button type="button" class="aba-categoria-btn ativa" data-aba="AWB" role="tab" aria-selected="true">
+        AWB (<span id="qtd-aba-awb">0</span>)
+      </button>
+      <button type="button" class="aba-categoria-btn" data-aba="PEDIDO" role="tab" aria-selected="false">
+        PEDIDO (<span id="qtd-aba-pedido">0</span>)
+      </button>
+      <button type="button" class="aba-categoria-btn" data-aba="DANF-E" role="tab" aria-selected="false">
+        DANF-E (<span id="qtd-aba-danfe">0</span>)
+      </button>
+    </div>
+
     <table id="tabela">
 
       <thead>
         <tr>
           <th>AUDITOR</th>
+          <th>MOTORISTA</th>
           <th>FOCO</th>
-          <th>CODIGO</th>
+          <th id="cabecalho-codigo-aba">AWB</th>
           <th>Data/Hora</th>
         </tr>
       </thead>
@@ -748,9 +834,12 @@
   <script>
     const FOCO_AUDITORIA = "COLETA";
     const LIMITE = 2500;
+    const COLUNAS_ORDEM = ["AWB", "PEDIDO", "DANF-E"];
+    const CARACTERES_ESPECIAIS_PERMITIDOS = ["-", ",", "~", "_", "=", "+", ";", "/", "{", ">"];
 
     const form = document.getElementById("meuFormulario");
     const tabelaBody = document.querySelector("#tabela tbody");
+    const cabecalhoCodigoAba = document.getElementById("cabecalho-codigo-aba");
     const contador = document.getElementById("contador");
     const ultimoCodigo = document.getElementById("ultimo-codigo");
     const restantes = document.getElementById("restantes");
@@ -775,9 +864,43 @@
     const alertaTexto = document.getElementById("alerta-texto");
     const fecharAlertaBipagem = document.getElementById("fechar-alerta-bipagem");
     const selectBase = document.getElementById("base");
+    const selectMotorista = document.getElementById("motorista");
+    const botoesAbas = document.querySelectorAll(".aba-categoria-btn");
+    const qtdAbaAwb = document.getElementById("qtd-aba-awb");
+    const qtdAbaPedido = document.getElementById("qtd-aba-pedido");
+    const qtdAbaDanfe = document.getElementById("qtd-aba-danfe");
 
     let dados = JSON.parse(localStorage.getItem("dadosColeta") || "[]");
     let modoQualquerCodigo = localStorage.getItem("modoQualquerCodigoColeta") === "true";
+    let abaAtual = "AWB";
+
+    // Prioridade: 1º AWB (termina com TX), 2º DANF-E (44 caracteres), 3º PEDIDO (demais)
+    function classificarAba(codigo) {
+      if (codigo.endsWith("TX")) {
+        return "AWB";
+      }
+      if (codigo.length === 44) {
+        return "DANF-E";
+      }
+      return "PEDIDO";
+    }
+
+    function obterCategoriaRegistro(registro) {
+      if (registro.categoria && COLUNAS_ORDEM.includes(registro.categoria)) {
+        return registro.categoria;
+      }
+      return classificarAba(registro.codigo || "");
+    }
+
+    function contarCaracteresEspeciais(codigo) {
+      let total = 0;
+      for (const ch of codigo) {
+        if (CARACTERES_ESPECIAIS_PERMITIDOS.includes(ch)) {
+          total++;
+        }
+      }
+      return total;
+    }
 
     function atualizarBotaoModoCodigo() {
       if (modoQualquerCodigo) {
@@ -790,6 +913,23 @@
         btnModoCodigo.setAttribute("aria-pressed", "false");
       }
     }
+
+    function atualizarEstadoAbas() {
+      botoesAbas.forEach(btn => {
+        const ativa = btn.dataset.aba === abaAtual;
+        btn.classList.toggle("ativa", ativa);
+        btn.setAttribute("aria-selected", String(ativa));
+      });
+      cabecalhoCodigoAba.textContent = abaAtual;
+    }
+
+    botoesAbas.forEach(btn => {
+      btn.onclick = () => {
+        abaAtual = btn.dataset.aba;
+        atualizarEstadoAbas();
+        atualizarUI();
+      };
+    });
 
     btnModoCodigo.onclick = () => {
       modoQualquerCodigo = !modoQualquerCodigo;
@@ -816,15 +956,45 @@
       selectBase.value = salvo ? salvo : "";
     }
 
+    function salvarUltimoMotorista() {
+      localStorage.setItem("ultimoMotoristaColeta", selectMotorista.value);
+    }
+
+    function limparUltimoMotorista() {
+      localStorage.removeItem("ultimoMotoristaColeta");
+    }
+
+    function carregarUltimoMotorista() {
+      const salvo = localStorage.getItem("ultimoMotoristaColeta");
+      selectMotorista.value = salvo ? salvo : "";
+    }
+
     function atualizarUI() {
-      tabelaBody.innerHTML = "";
+      const porAba = {
+        "AWB": [],
+        "PEDIDO": [],
+        "DANF-E": []
+      };
 
       dados.forEach(d => {
+        const cat = obterCategoriaRegistro(d);
+        porAba[cat].push(d);
+      });
+
+      qtdAbaAwb.textContent = porAba["AWB"].length;
+      qtdAbaPedido.textContent = porAba["PEDIDO"].length;
+      qtdAbaDanfe.textContent = porAba["DANF-E"].length;
+
+      tabelaBody.innerHTML = "";
+      const linhasAba = porAba[abaAtual] || [];
+
+      linhasAba.forEach(d => {
         const row = tabelaBody.insertRow();
         row.insertCell(0).textContent = d.responsavel;
-        row.insertCell(1).textContent = d.foco;
-        row.insertCell(2).textContent = d.codigo;
-        row.insertCell(3).textContent = d.dataHora;
+        row.insertCell(1).textContent = d.motorista || "-";
+        row.insertCell(2).textContent = d.foco;
+        row.insertCell(3).textContent = d.codigo;
+        row.insertCell(4).textContent = d.dataHora;
       });
 
       contador.textContent = dados.length;
@@ -896,10 +1066,16 @@
       erroMsg.textContent = "";
 
       const responsavel = selectBase.value.trim();
+      const motorista = selectMotorista.value.trim();
       const codigoBipado = document.getElementById("codigo").value.trim().toUpperCase();
 
       if (!responsavel) {
         erroMsg.textContent = "Por favor, selecione o AUDITOR.";
+        return;
+      }
+
+      if (!motorista) {
+        erroMsg.textContent = "Por favor, selecione o MOTORISTA.";
         return;
       }
 
@@ -913,6 +1089,11 @@
 
       if (modoQualquerCodigo) {
         if (!codigoBipado) {
+          tocarErro();
+          mostrarCodigoIncorreto(codigoBipado);
+          return;
+        }
+        if (contarCaracteresEspeciais(codigoBipado) > 1) {
           tocarErro();
           mostrarCodigoIncorreto(codigoBipado);
           return;
@@ -953,11 +1134,14 @@
 
       esconderAlertaBipagem();
 
+      const categoria = classificarAba(codigo);
       const dataHora = new Date().toLocaleString("pt-BR");
 
       dados.push({
         responsavel: responsavel,
+        motorista: motorista,
         foco: FOCO_AUDITORIA,
+        categoria: categoria,
         codigo: codigo,
         dataHora: dataHora
       });
@@ -966,6 +1150,7 @@
       ultimoCodigo.textContent = codigo;
       document.getElementById("codigo").value = "";
       salvarUltimoResponsavel();
+      salvarUltimoMotorista();
       atualizarUI();
     });
 
@@ -980,6 +1165,8 @@
       alertaBipagem.classList.add("hidden");
       erroMsg.textContent = "";
       limiteMsg.textContent = "";
+      atualizarEstadoAbas();
+      atualizarUI();
     };
 
     botaoOcultar.onclick = () => {
@@ -994,13 +1181,13 @@
       document.getElementById("codigo").focus();
     };
 
-    function formatarDataHoraDDMMYY24H(data) {
+    function formatarDataHoraDDMMYY24HArquivo(data) {
       const dia = String(data.getDate()).padStart(2, "0");
       const mes = String(data.getMonth() + 1).padStart(2, "0");
       const ano = String(data.getFullYear()).slice(-2);
       const hora = String(data.getHours()).padStart(2, "0");
       const minuto = String(data.getMinutes()).padStart(2, "0");
-      return `${dia}-${mes}-${ano} ${hora}:${minuto}`;
+      return `${dia}-${mes}-${ano} ${hora}-${minuto}`;
     }
 
     function limparNomeArquivo(nome) {
@@ -1008,19 +1195,117 @@
     }
 
     function exportarExcel() {
-      const linhas = dados.map(d => [d.codigo]);
+      const porColuna = {
+        "AWB": [],
+        "PEDIDO": [],
+        "DANF-E": []
+      };
 
-      const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+      dados.forEach(d => {
+        const cat = obterCategoriaRegistro(d);
+        porColuna[cat].push(d.codigo);
+      });
+
+      const maxLinhas = Math.max(
+        porColuna["AWB"].length,
+        porColuna["PEDIDO"].length,
+        porColuna["DANF-E"].length
+      );
+
+      // Linha 1: cabeçalhos na ordem AWB, PEDIDO, DANF-E (sem linha de total)
+      const matriz = [COLUNAS_ORDEM];
+
+      for (let i = 0; i < maxLinhas; i++) {
+        matriz.push([
+          porColuna["AWB"][i] || "",
+          porColuna["PEDIDO"][i] || "",
+          porColuna["DANF-E"][i] || ""
+        ]);
+      }
+
+      const worksheet = XLSX.utils.aoa_to_sheet(matriz);
+
+      const bordaTabela = {
+        top: { style: "thin", color: { rgb: "D0D7DE" } },
+        bottom: { style: "thin", color: { rgb: "D0D7DE" } },
+        left: { style: "thin", color: { rgb: "D0D7DE" } },
+        right: { style: "thin", color: { rgb: "D0D7DE" } }
+      };
+
+      const estiloCabecalho = {
+        font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { patternType: "solid", fgColor: { rgb: "000000" } },
+        alignment: { horizontal: "center", vertical: "center" },
+        border: {
+          top: { style: "thin", color: { rgb: "000000" } },
+          bottom: { style: "medium", color: { rgb: "000000" } },
+          left: { style: "thin", color: { rgb: "333333" } },
+          right: { style: "thin", color: { rgb: "333333" } }
+        }
+      };
+
+      const totalLinhasMatriz = matriz.length;
+      const totalColunasMatriz = COLUNAS_ORDEM.length;
+
+      for (let r = 0; r < totalLinhasMatriz; r++) {
+        const linhaPar = r % 2 === 0;
+        for (let c = 0; c < totalColunasMatriz; c++) {
+          const endereco = XLSX.utils.encode_cell({ r, c });
+          const celula = worksheet[endereco];
+          if (!celula) continue;
+
+          celula.t = "s";
+          if (r === 0) {
+            celula.s = estiloCabecalho;
+          } else {
+            celula.s = {
+              font: { name: "Calibri", sz: 11, bold: false, color: { rgb: "000000" } },
+              fill: { patternType: "solid", fgColor: { rgb: linhaPar ? "F7F9F8" : "FFFFFF" } },
+              alignment: { horizontal: "center", vertical: "center" },
+              border: bordaTabela
+            };
+          }
+        }
+      }
+
+      // AutoFiltro no cabeçalho da tabela (quando há dados)
+      if (totalLinhasMatriz > 1) {
+        worksheet["!autofilter"] = {
+          ref: XLSX.utils.encode_range({
+            s: { r: 0, c: 0 },
+            e: { r: totalLinhasMatriz - 1, c: totalColunasMatriz - 1 }
+          })
+        };
+      }
+
+      // Largura das colunas com folga para códigos longos (ex.: DANF-E de 44 caracteres)
+      worksheet["!cols"] = COLUNAS_ORDEM.map((titulo, colIdx) => {
+        let maiorTam = titulo.length;
+        for (let r = 1; r < matriz.length; r++) {
+          const val = String(matriz[r][colIdx] || "");
+          if (val.length > maiorTam) {
+            maiorTam = val.length;
+          }
+        }
+        return { wch: Math.max(maiorTam + 8, 18) };
+      });
+
+      // Altura confortável das linhas
+      worksheet["!rows"] = matriz.map((_, idx) => ({
+        hpt: idx === 0 ? 26 : 21
+      }));
+
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "COLETA");
 
-      const dataHoraFormatada = formatarDataHoraDDMMYY24H(new Date());
+      const dataHoraFormatada = formatarDataHoraDDMMYY24HArquivo(new Date());
       const responsavel = (selectBase.value || "SEM RESPONSAVEL").trim();
+      const motorista = (selectMotorista.value || "SEM MOTORISTA").trim();
 
-      const nomeBruto = `COLETA ${dataHoraFormatada} por ${responsavel} - Favor colocar na planilha de coleta e comentar.xlsx`;
+      const nomeBruto = `COLETA ${dataHoraFormatada} por ${responsavel} De Motorista ${motorista} - Favor colocar na planilha de coleta e comentar.xlsx`;
       const nomeArquivo = limparNomeArquivo(nomeBruto);
 
-      XLSX.writeFile(workbook, nomeArquivo);
+      XLSX.writeFile(workbook, nomeArquivo, { cellStyles: true });
     }
 
     botaoExportar.onclick = () => {
@@ -1038,7 +1323,9 @@
       salvarDados();
       ultimoCodigo.textContent = "-";
       limparUltimoResponsavel();
+      limparUltimoMotorista();
       carregarUltimoResponsavel();
+      carregarUltimoMotorista();
       esconderAlertaBipagem();
       atualizarUI();
       confirmacaoExportar.style.display = "none";
@@ -1057,7 +1344,9 @@
       salvarDados();
       ultimoCodigo.textContent = "-";
       limparUltimoResponsavel();
+      limparUltimoMotorista();
       carregarUltimoResponsavel();
+      carregarUltimoMotorista();
       esconderAlertaBipagem();
       atualizarUI();
       confirmacaoLimpar.style.display = "none";
@@ -1068,7 +1357,9 @@
     };
 
     atualizarBotaoModoCodigo();
+    atualizarEstadoAbas();
     carregarUltimoResponsavel();
+    carregarUltimoMotorista();
     atualizarUI();
   </script>
 
