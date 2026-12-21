@@ -6,7 +6,7 @@
 
   <title>AUDITORIA TRATATIVA NC</title>
 
-  <!-- Biblioteca SheetJS para gerar Excel -->
+  <!-- Biblioteca SheetJS para ler e gerar Excel -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
@@ -60,7 +60,6 @@
       min-height: 100vh;
     }
 
-    /* Banner sem alteração de tamanho ou animação */
     .header-banner {
       background: var(--grad-principal);
       color: #ffffff;
@@ -70,19 +69,6 @@
       letter-spacing: 0.6px;
       margin-bottom: 18px;
       box-shadow: 0 6px 18px rgba(0, 32, 87, 0.22);
-    }
-
-    .sub-banner {
-      background: var(--grad-suave);
-      color: var(--azul-escuro);
-      border: 1px solid rgba(0, 32, 87, 0.25);
-      border-radius: 8px;
-      max-width: 420px;
-      margin: 0 auto 18px auto;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: bold;
-      box-sizing: border-box;
     }
 
     #top-info {
@@ -216,7 +202,6 @@
       box-shadow: none;
     }
 
-    /* Botão enviar */
     #btn-enviar {
       display: block;
       width: 100%;
@@ -233,7 +218,6 @@
       transform: scale(1.05);
     }
 
-    /* Botões principais: Consultar, Exportar e Limpar */
     #botoes-container {
       display: flex;
       justify-content: center;
@@ -264,7 +248,6 @@
       font-size: 14px;
     }
 
-    /* Tabela */
     table {
       border-collapse: separate;
       border-spacing: 0;
@@ -313,7 +296,6 @@
       transform: scale(1.005);
     }
 
-    /* Modal da tabela */
     #modal-tabela {
       display: none;
       position: fixed;
@@ -359,7 +341,6 @@
       display: none !important;
     }
 
-    /* Mensagens */
     #mensagem-erro,
     #mensagem-limite {
       font-weight: 700;
@@ -372,7 +353,6 @@
       color: transparent;
     }
 
-    /* Rodapé */
     #rodape {
       display: inline-block;
       background: var(--card);
@@ -390,7 +370,6 @@
       transform: scale(1.03);
     }
 
-    /* Modais de confirmação */
     #confirmacao-exportar,
     #confirmacao-limpar {
       display: none;
@@ -434,7 +413,6 @@
       padding: 9px;
     }
 
-    /* Modal código incorreto e duplicado */
     #modal-codigo-incorreto,
     #modal-codigo-duplicado {
       display: none;
@@ -579,6 +557,9 @@
 
   </div>
 
+  <!-- Seletor oculto caso o navegador bloqueie download direto do SharePoint por CORS -->
+  <input type="file" id="input-arquivo-fallback" accept=".xlsx,.xls" class="hidden" />
+
   <!-- MODAL DA TABELA -->
   <div id="modal-tabela">
 
@@ -667,6 +648,16 @@
     const FOCO_AUDITORIA = "TRATATIVA NC";
     const LIMITE = 2500;
 
+    // Link do SharePoint / OneDrive
+    const LINK_SHAREPOINT = "https://texcourierltda-my.sharepoint.com/:x:/g/personal/jonathan_rodrigues_totalexpress_com_br/cQr2-IpQ1IyCT6PJuizFDO4FEgUDFCJ-IhCU0zAwlSRpv5RDDw";
+
+    // Se quiser sobrescrever manualmente a linha onde começam os códigos abaixo da data, altere aqui.
+    // Se deixar null, ele detecta automaticamente a linha logo abaixo da célula com a data de hoje.
+    const LINHA_CODIGOS_FIXA = null;
+
+    // Se quiser sobrescrever a letra da coluna do dia manualmente (ex.: "C"), preencha aqui; null = busca automática pela data DD/MM/YYYY.
+    const COLUNA_DATA_FIXA = null;
+
     const form = document.getElementById("meuFormulario");
     const tabelaBody = document.querySelector("#tabela tbody");
     const contador = document.getElementById("contador");
@@ -694,6 +685,7 @@
     const textoCodigoDuplicado = document.getElementById("texto-codigo-duplicado");
     const fecharCodigoDuplicado = document.getElementById("fechar-codigo-duplicado");
     const selectBase = document.getElementById("base");
+    const inputArquivoFallback = document.getElementById("input-arquivo-fallback");
 
     let dados = JSON.parse(localStorage.getItem("dadosTratativaNC") || "[]");
 
@@ -877,25 +869,191 @@
       return `${dia}-${mes}-${ano} ${hora}:${minuto}`;
     }
 
+    function formatarDataDDMMYYYY(data) {
+      const dia = String(data.getDate()).padStart(2, "0");
+      const mes = String(data.getMonth() + 1).padStart(2, "0");
+      const ano = data.getFullYear();
+      return `${dia}/${mes}/${ano}`;
+    }
+
     function limparNomeArquivo(nome) {
       return nome.replace(/[\\:*?"<>|]/g, "-").trim();
     }
 
-    function exportarExcel() {
-      const linhas = dados.map(d => [d.codigo]);
+    function normalizarTexto(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toUpperCase();
+    }
 
-      const worksheet = XLSX.utils.aoa_to_sheet(linhas);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "TRATATIVA NC");
+    function encontrarAbaMesAtual(workbook, dataRef = new Date()) {
+      const nomeMesHoje = normalizarTexto(
+        dataRef.toLocaleString("pt-BR", { month: "long" })
+      );
 
+      return workbook.SheetNames.find(nomeAba => {
+        const limpo = normalizarTexto(nomeAba);
+        return limpo === nomeMesHoje || limpo.includes(nomeMesHoje);
+      });
+    }
+
+    // Converte serial de data do Excel ou string de data para "DD/MM/YYYY"
+    function extrairDataComoDDMMYYYY(cell) {
+      if (!cell) return "";
+
+      if (typeof cell.v === "number" && XLSX.SSF) {
+        const parsed = XLSX.SSF.parse_date_code(cell.v);
+        if (parsed && parsed.d && parsed.m && parsed.y) {
+          const d = String(parsed.d).padStart(2, "0");
+          const m = String(parsed.m).padStart(2, "0");
+          return `${d}/${m}/${parsed.y}`;
+        }
+      }
+
+      if (cell.w) {
+        const matchW = String(cell.w).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (matchW) {
+          return `${matchW[1].padStart(2, "0")}/${matchW[2].padStart(2, "0")}/${matchW[3]}`;
+        }
+      }
+
+      if (cell.v instanceof Date && !isNaN(cell.v.getTime())) {
+        return formatarDataDDMMYYYY(cell.v);
+      }
+
+      const texto = String(cell.v || "").trim();
+      const matchTexto = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (matchTexto) {
+        return `${matchTexto[1].padStart(2, "0")}/${matchTexto[2].padStart(2, "0")}/${matchTexto[3]}`;
+      }
+
+      return texto;
+    }
+
+    function encontrarColunaELinhaDaData(ws, dataAlvoStr) {
+      if (COLUNA_DATA_FIXA) {
+        const linhaInicial = LINHA_CODIGOS_FIXA || 2;
+        return { colLetra: COLUNA_DATA_FIXA.toUpperCase(), linhaInicial };
+      }
+
+      if (!ws["!ref"]) {
+        throw new Error("A aba do mês está vazia.");
+      }
+
+      const range = XLSX.utils.decode_range(ws["!ref"]);
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const addr = XLSX.utils.encode_cell({ r, c });
+          const cell = ws[addr];
+          const dataFormatada = extrairDataComoDDMMYYYY(cell);
+          if (dataFormatada === dataAlvoStr) {
+            const colLetra = XLSX.utils.encode_col(c);
+            const linhaData = r + 1; // 1-based
+            const linhaInicial = LINHA_CODIGOS_FIXA || (linhaData + 1);
+            return { colLetra, linhaInicial };
+          }
+        }
+      }
+
+      throw new Error(`Data ${dataAlvoStr} não encontrada na aba.`);
+    }
+
+    function aplicarCodigosNoWorkbook(workbook, codigos) {
+      const hoje = new Date();
+      const dataHojeStr = formatarDataDDMMYYYY(hoje); // ex.: "21/12/2026"
+      const nomeAba = encontrarAbaMesAtual(workbook, hoje);
+
+      if (!nomeAba) {
+        throw new Error("Aba do mês atual não encontrada na planilha.");
+      }
+
+      const ws = workbook.Sheets[nomeAba];
+      const { colLetra, linhaInicial } = encontrarColunaELinhaDaData(ws, dataHojeStr);
+
+      codigos.forEach((codigo, idx) => {
+        const celula = `${colLetra}${linhaInicial + idx}`;
+        ws[celula] = { t: "s", v: codigo };
+      });
+
+      const ultimaLinha = Math.max(linhaInicial + codigos.length - 1, linhaInicial);
+      const refAtual = ws["!ref"]
+        ? XLSX.utils.decode_range(ws["!ref"])
+        : { s: { c: 0, r: 0 }, e: { c: 0, r: 0 } };
+      const colIdx = XLSX.utils.decode_col(colLetra);
+      refAtual.e.c = Math.max(refAtual.e.c, colIdx);
+      refAtual.e.r = Math.max(refAtual.e.r, ultimaLinha - 1);
+      ws["!ref"] = XLSX.utils.encode_range(refAtual);
+
+      return { nomeAba, colLetra, dataHojeStr };
+    }
+
+    function baixarWorkbookAtualizado(workbook, info) {
       const dataHoraFormatada = formatarDataHoraDDMMYY24H(new Date());
       const responsavel = (selectBase.value || "SEM RESPONSAVEL").trim();
-
-      const nomeBruto = `TRATATIVA NC ${dataHoraFormatada} por ${responsavel} - Favor colocar na planilha de tratativa NC e comentar.xlsx`;
-      const nomeArquivo = limparNomeArquivo(nomeBruto);
-
-      XLSX.writeFile(workbook, nomeArquivo);
+      const nomeBruto = `TRATATIVA NC ${dataHoraFormatada} por ${responsavel} - ${info.nomeAba} (${info.dataHojeStr.replace(/\//g, "-")}).xlsx`;
+      XLSX.writeFile(workbook, limparNomeArquivo(nomeBruto));
     }
+
+    function resetarAuditoriaAposExportar() {
+      dados = [];
+      salvarDados();
+      ultimoCodigo.textContent = "-";
+      limparUltimoResponsavel();
+      carregarUltimoResponsavel();
+      atualizarUI();
+      confirmacaoExportar.style.display = "none";
+    }
+
+    function construirUrlDownloadSharePoint(urlOriginal) {
+      // Tenta adicionar download=1 para forçar entrega do arquivo binário quando permitido
+      const sep = urlOriginal.includes("?") ? "&" : "?";
+      return `${urlOriginal}${sep}download=1`;
+    }
+
+    async function tentarExportarViaLink() {
+      const codigos = dados.map(d => d.codigo);
+      const urlDownload = construirUrlDownloadSharePoint(LINK_SHAREPOINT);
+
+      const resposta = await fetch(urlDownload, { cache: "no-store" });
+      if (!resposta.ok) {
+        throw new Error(`HTTP ${resposta.status}`);
+      }
+
+      const arrayBuffer = await resposta.arrayBuffer();
+      const workbook = XLSX.read(arrayBuffer, { type: "array" });
+
+      // Garante que não recebeu uma página HTML em vez de planilha
+      if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+        throw new Error("Arquivo inválido retornado pelo link.");
+      }
+
+      const info = aplicarCodigosNoWorkbook(workbook, codigos);
+      baixarWorkbookAtualizado(workbook, info);
+      return info;
+    }
+
+    // Fallback: se o navegador bloquear fetch do SharePoint por CORS ou login, escolhe o .xlsx no PC
+    inputArquivoFallback.addEventListener("change", async event => {
+      const arquivo = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!arquivo) return;
+
+      try {
+        const buffer = await arquivo.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array" });
+        const codigos = dados.map(d => d.codigo);
+
+        const info = aplicarCodigosNoWorkbook(workbook, codigos);
+        baixarWorkbookAtualizado(workbook, info);
+        resetarAuditoriaAposExportar();
+        erroMsg.textContent = `Planilha gerada (${info.nomeAba} - ${info.dataHojeStr}, coluna ${info.colLetra}).`;
+      } catch (err) {
+        console.error(err);
+        erroMsg.textContent = `Erro ao editar planilha: ${err.message}. Dados mantidos.`;
+      }
+    });
 
     botaoExportar.onclick = () => {
       confirmacaoExportar.style.display = "flex";
@@ -905,16 +1063,23 @@
       confirmacaoExportar.style.display = "flex";
     };
 
-    btnSimExportar.onclick = () => {
-      exportarExcel();
+    btnSimExportar.onclick = async () => {
+      erroMsg.textContent = "";
+      btnSimExportar.disabled = true;
 
-      dados = [];
-      salvarDados();
-      ultimoCodigo.textContent = "-";
-      limparUltimoResponsavel();
-      carregarUltimoResponsavel();
-      atualizarUI();
-      confirmacaoExportar.style.display = "none";
+      try {
+        const info = await tentarExportarViaLink();
+        resetarAuditoriaAposExportar();
+        erroMsg.textContent = `Exportado (${info.nomeAba} - ${info.dataHojeStr}, coluna ${info.colLetra}).`;
+      } catch (err) {
+        console.warn("Download direto bloqueado ou sem correspondência no link:", err);
+        confirmacaoExportar.style.display = "none";
+        erroMsg.textContent =
+          "Não foi possível baixar direto do SharePoint pelo navegador (CORS/login). Selecione a planilha .xlsx para exportar sem perder os dados.";
+        inputArquivoFallback.click();
+      } finally {
+        btnSimExportar.disabled = false;
+      }
     };
 
     btnNaoExportar.onclick = () => {
