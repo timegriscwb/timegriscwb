@@ -83,7 +83,7 @@
       transition: background-color 0.3s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background-color: #d0d0d0;
     }
 
@@ -105,6 +105,8 @@
       justify-content: center;
       gap: 10px;
       margin-bottom: 30px;
+      padding: 0 10px;
+      box-sizing: border-box;
     }
 
     #botoes-container button {
@@ -190,6 +192,7 @@
       font-weight: bold;
       text-align: center;
       font-size: 14px;
+      margin-top: 6px;
     }
 
     /* Rodapé */
@@ -365,26 +368,24 @@
 
       <select id="base" required>
         <option value="" disabled selected>Selecione o AUDITOR</option>
-
-<option>Mileni C P A </option>
-<option>Nubia E R</option>
-<option>Pablo J M </option>
-<option>Mailen A C R</option>
-<option>Kauany T P</option>
-<option>Kauany K B D A</option>
-<option>Samuel P M</option>
-<option>Jean L T</option>
-<option>Aura C V M</option>
-<option>Elenice F O M</option>
-<option>Rian L S</option>
-<option>Rodrigo M G</option>
-<option>Luis D R B</option>
-<option>Isabelly A O B</option>
-<option>Jetsaias V O A</option>
-<option>Rayssa C C M</option>
-<option>M Cristina M R</option>
-<option>ARROZ DOCE</option>
-
+        <option>Mileni C P A </option>
+        <option>Nubia E R</option>
+        <option>Pablo J M </option>
+        <option>Mailen A C R</option>
+        <option>Kauany T P</option>
+        <option>Kauany K B D A</option>
+        <option>Samuel P M</option>
+        <option>Jean L T</option>
+        <option>Aura C V M</option>
+        <option>Elenice F O M</option>
+        <option>Rian L S</option>
+        <option>Rodrigo M G</option>
+        <option>Luis D R B</option>
+        <option>Isabelly A O B</option>
+        <option>Jetsaias V O A</option>
+        <option>Rayssa C C M</option>
+        <option>M Cristina M R</option>
+        <option>ARROZ DOCE</option>
         <option>OUTROS ESCREVER APOS BAIXAR A PLANILHA</option>
       </select>
     </div>
@@ -394,7 +395,6 @@
 
       <select id="setor" required>
         <option value="" disabled selected>Selecione o FLUXO</option>
-
         <option>CORREIOS SAIDA</option>
         <option>CORREIOS DEVOLUÇAO</option>
         <option>OUTROS</option>
@@ -424,15 +424,15 @@
   <!-- BOTÕES -->
   <div id="botoes-container">
 
-    <button id="botao-tabela">
+    <button id="botao-tabela" type="button">
       Consultar Peças
     </button>
 
-    <button id="botao-exportar">
+    <button id="botao-exportar" type="button">
       Exportar Excel
     </button>
 
-    <button id="botao-limpar">
+    <button id="botao-limpar" type="button">
       Limpar tudo
     </button>
 
@@ -443,11 +443,11 @@
 
     <div id="modal-botoes-topo">
 
-      <button id="botao-ocultar">
+      <button id="botao-ocultar" type="button">
         Voltar
       </button>
 
-      <button id="botao-exportar-modal">
+      <button id="botao-exportar-modal" type="button">
         Exportar Excel
       </button>
 
@@ -485,427 +485,366 @@
 
   <!-- CONFIRMAÇÃO EXPORTAR -->
   <div id="confirmacao-exportar">
-
     <div>
-
       <p>
         Após exportar a auditoria será reiniciada.
         Deseja continuar?
       </p>
-
-      <button id="confirmar-sim-exportar">
-        Sim
-      </button>
-
-      <button id="confirmar-nao-exportar">
-        Não
-      </button>
-
+      <button id="confirmar-sim-exportar" type="button">Sim</button>
+      <button id="confirmar-nao-exportar" type="button">Não</button>
     </div>
-
   </div>
 
   <!-- CONFIRMAÇÃO LIMPAR -->
   <div id="confirmacao-limpar">
-
     <div>
-
       <p>
         Todos os dados serão apagados.
         Deseja continuar?
       </p>
-
-      <button id="confirmar-sim-limpar">
-        Sim
-      </button>
-
-      <button id="confirmar-nao-limpar">
-        Não
-      </button>
-
+      <button id="confirmar-sim-limpar" type="button">Sim</button>
+      <button id="confirmar-nao-limpar" type="button">Não</button>
     </div>
-
   </div>
 
   <!-- MODAL CÓDIGO INCORRETO -->
   <div id="modal-codigo-incorreto">
-
     <div>
-
       <h3>CÓDIGO INCORRETO</h3>
-
       <p id="texto-codigo-incorreto">
         O código bipado não é permitido.
       </p>
-
-      <button id="fechar-codigo-incorreto">
-        FECHAR
-      </button>
-
+      <button id="fechar-codigo-incorreto" type="button">FECHAR</button>
     </div>
-
   </div>
 
   <!-- MODAL CÓDIGO DUPLICADO -->
   <div id="modal-codigo-duplicado">
-
     <div>
-
       <h3>CÓDIGO JÁ BIPADO</h3>
-
       <p id="texto-codigo-duplicado">
         Este código já foi registrado na auditoria.
       </p>
-
-      <button id="fechar-codigo-duplicado">
-        FECHAR
-      </button>
-
+      <button id="fechar-codigo-duplicado" type="button">FECHAR</button>
     </div>
-
   </div>
 
   <script>
-
     /* ELEMENTOS DA PÁGINA */
-
     const form = document.getElementById("meuFormulario");
-
-    const tabelaBody =
-      document.querySelector("#tabela tbody");
-
-    const contador =
-      document.getElementById("contador");
-
-    const ultimoCodigo =
-      document.getElementById("ultimo-codigo");
-
-    const restantes =
-      document.getElementById("restantes");
-
-    const btnEnviar =
-      document.getElementById("btn-enviar");
-
-    const erroMsg =
-      document.getElementById("mensagem-erro");
-
-    const limiteMsg =
-      document.getElementById("mensagem-limite");
-
-    const modalTabela =
-      document.getElementById("modal-tabela");
-
-    const botaoTabela =
-      document.getElementById("botao-tabela");
-
-    const botaoOcultar =
-      document.getElementById("botao-ocultar");
-
-    const botaoExportar =
-      document.getElementById("botao-exportar");
-
-    const botaoExportarModal =
-      document.getElementById("botao-exportar-modal");
-
-    const botaoLimpar =
-      document.getElementById("botao-limpar");
-
-    const tratativaNcContainer =
-      document.getElementById("tratativa-nc-container");
-
-    const confirmacaoExportar =
-      document.getElementById("confirmacao-exportar");
-
-    const btnSimExportar =
-      document.getElementById("confirmar-sim-exportar");
-
-    const btnNaoExportar =
-      document.getElementById("confirmar-nao-exportar");
-
-    const confirmacaoLimpar =
-      document.getElementById("confirmacao-limpar");
-
-    const btnSimLimpar =
-      document.getElementById("confirmar-sim-limpar");
-
-    const btnNaoLimpar =
-      document.getElementById("confirmar-nao-limpar");
-
-    const modalCodigoIncorreto =
-      document.getElementById("modal-codigo-incorreto");
-
-    const textoCodigoIncorreto =
-      document.getElementById("texto-codigo-incorreto");
-
-    const fecharCodigoIncorreto =
-      document.getElementById("fechar-codigo-incorreto");
-
-    const modalCodigoDuplicado =
-      document.getElementById("modal-codigo-duplicado");
-
-    const textoCodigoDuplicado =
-      document.getElementById("texto-codigo-duplicado");
-
-    const fecharCodigoDuplicado =
-      document.getElementById("fechar-codigo-duplicado");
-
-    const selectBase =
-      document.getElementById("base");
-
-    const selectSetor =
-      document.getElementById("setor");
-
+    const tabelaBody = document.querySelector("#tabela tbody");
+    const contador = document.getElementById("contador");
+    const ultimoCodigo = document.getElementById("ultimo-codigo");
+    const restantes = document.getElementById("restantes");
+    const btnEnviar = document.getElementById("btn-enviar");
+    const erroMsg = document.getElementById("mensagem-erro");
+    const limiteMsg = document.getElementById("mensagem-limite");
+    const modalTabela = document.getElementById("modal-tabela");
+    const botaoTabela = document.getElementById("botao-tabela");
+    const botaoOcultar = document.getElementById("botao-ocultar");
+    const botaoExportar = document.getElementById("botao-exportar");
+    const botaoExportarModal = document.getElementById("botao-exportar-modal");
+    const botaoLimpar = document.getElementById("botao-limpar");
+    const tratativaNcContainer = document.getElementById("tratativa-nc-container");
+    const confirmacaoExportar = document.getElementById("confirmacao-exportar");
+    const btnSimExportar = document.getElementById("confirmar-sim-exportar");
+    const btnNaoExportar = document.getElementById("confirmar-nao-exportar");
+    const confirmacaoLimpar = document.getElementById("confirmacao-limpar");
+    const btnSimLimpar = document.getElementById("confirmar-sim-limpar");
+    const btnNaoLimpar = document.getElementById("confirmar-nao-limpar");
+    const modalCodigoIncorreto = document.getElementById("modal-codigo-incorreto");
+    const textoCodigoIncorreto = document.getElementById("texto-codigo-incorreto");
+    const fecharCodigoIncorreto = document.getElementById("fechar-codigo-incorreto");
+    const modalCodigoDuplicado = document.getElementById("modal-codigo-duplicado");
+    const textoCodigoDuplicado = document.getElementById("texto-codigo-duplicado");
+    const fecharCodigoDuplicado = document.getElementById("fechar-codigo-duplicado");
+    const selectBase = document.getElementById("base");
+    const selectSetor = document.getElementById("setor");
 
     /* CONFIGURAÇÕES */
-
     const LIMITE = 2500;
+    let dados = JSON.parse(localStorage.getItem("dadosInventario") || "[]");
 
-    let dados = JSON.parse(
-      localStorage.getItem("dadosInventario") || "[]"
-    );
-
+    const somErro = new Audio("sound/failed.wav");
+    function tocarErro() {
+      somErro.currentTime = 0;
+      somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
+    }
 
     /* SALVAR DADOS */
-
     function salvarDados() {
-
-      localStorage.setItem(
-        "dadosInventario",
-        JSON.stringify(dados)
-      );
-
+      localStorage.setItem("dadosInventario", JSON.stringify(dados));
     }
-
 
     /* SALVAR ÚLTIMOS CAMPOS */
-
     function salvarUltimosSelects() {
-
-      localStorage.setItem(
-        "ultimoBase",
-        selectBase.value
-      );
-
-      localStorage.setItem(
-        "ultimoSetor",
-        selectSetor.value
-      );
-
+      localStorage.setItem("ultimoBase", selectBase.value);
+      localStorage.setItem("ultimoSetor", selectSetor.value);
     }
-
 
     /* LIMPAR ÚLTIMOS CAMPOS */
-
     function limparUltimosSelects() {
-
       localStorage.removeItem("ultimoBase");
       localStorage.removeItem("ultimoSetor");
-
     }
-
 
     /* CARREGAR ÚLTIMOS CAMPOS */
-
     function carregarUltimosSelects() {
+      const baseSalvo = localStorage.getItem("ultimoBase");
+      const setorSalvo = localStorage.getItem("ultimoSetor");
 
-      const baseSalvo =
-        localStorage.getItem("ultimoBase");
-
-      const setorSalvo =
-        localStorage.getItem("ultimoSetor");
-
-
-      if (baseSalvo) {
-
-        selectBase.value = baseSalvo;
-
-      } else {
-
-        selectBase.value = "";
-
-      }
-
-
-      if (setorSalvo) {
-
-        selectSetor.value = setorSalvo;
-
-      } else {
-
-        selectSetor.value = "";
-
-      }
-
+      selectBase.value = baseSalvo ? baseSalvo : "";
+      selectSetor.value = setorSalvo ? setorSalvo : "";
     }
-
 
     /* ATUALIZAR INTERFACE */
-
     function atualizarUI() {
-
       tabelaBody.innerHTML = "";
 
-
       dados.forEach(d => {
-
-        const row =
-          tabelaBody.insertRow();
-
-        row.insertCell(0).textContent =
-          d.base;
-
-        row.insertCell(1).textContent =
-          d.setor;
-
-        row.insertCell(2).textContent =
-          d.codigo;
-
-        row.insertCell(3).textContent =
-          d.dataHora;
-
+        const row = tabelaBody.insertRow();
+        row.insertCell(0).textContent = d.base;
+        row.insertCell(1).textContent = d.setor;
+        row.insertCell(2).textContent = d.codigo;
+        row.insertCell(3).textContent = d.dataHora;
       });
 
-
-      contador.textContent =
-        dados.length;
-
-      restantes.textContent =
-        LIMITE - dados.length;
-
+      contador.textContent = dados.length;
+      restantes.textContent = LIMITE - dados.length;
+      ultimoCodigo.textContent = dados.length > 0 ? dados[dados.length - 1].codigo : "-";
 
       if (dados.length >= LIMITE) {
-
         btnEnviar.disabled = true;
-
-        limiteMsg.textContent =
-          "Limite atingido, para continuar, exporte os dados inseridos até agora.";
-
+        limiteMsg.textContent = "Limite atingido, para continuar, exporte os dados inseridos até agora.";
       } else {
-
         btnEnviar.disabled = false;
-
         limiteMsg.textContent = "";
+      }
+    }
 
+    /*
+       PROCESSAMENTO DOS CÓDIGOS
+       ACEITA: AD + 9 números + BR (ou extrai AD...BR dentro de códigos longos)
+       TAMBÉM ACEITA códigos de 9 até 15 caracteres.
+    */
+    function processarCodigoBipado(codigoOriginal) {
+      const codigo = codigoOriginal.trim().toUpperCase();
+      const encontradoAD = codigo.match(/AD\d+BR/);
+
+      if (encontradoAD) {
+        return encontradoAD[0];
       }
 
+      if (codigo.length >= 9 && codigo.length <= 15) {
+        return codigo;
+      }
+
+      return null;
     }
-
-
-    /* 
-       PROCESSAMENTO DOS CÓDIGOS
-
-       ACEITA:
-
-       AD + 9 números + BR
-
-       Exemplo:
-       AD987654321BR
-
-       TAMBÉM ACEITA O CÓDIGO LONGO
-       E EXTRAI SOMENTE AD...BR.
-    */
-
-    function processarCodigoBipado(codigoOriginal) {
-  const codigo = codigoOriginal.trim().toUpperCase();
-
-  // Procura AD...BR dentro de códigos longos
-  const encontradoAD = codigo.match(/AD\d+BR/);
-
-  // Se encontrou, salva somente o AD...BR
-  if (encontradoAD) {
-    return encontradoAD[0];
-  }
-
-  // Aceita códigos de 9 até 15 caracteres
-  if (codigo.length >= 9 && codigo.length <= 15) {
-    return codigo;
-  }
-
-  // Fora do limite = inválido
-  return null;
-}
 
     /* MODAL CÓDIGO INCORRETO */
-
     function mostrarCodigoIncorreto(codigo) {
-
       textoCodigoIncorreto.textContent =
         `Código não permitido: ${codigo}. Feche esta mensagem para continuar a auditoria.`;
-
-      modalCodigoIncorreto.style.display =
-        "flex";
-
+      modalCodigoIncorreto.style.display = "flex";
       setTimeout(() => {
-
         fecharCodigoIncorreto.focus();
-
       }, 0);
-
     }
-
 
     fecharCodigoIncorreto.onclick = () => {
-
-      modalCodigoIncorreto.style.display =
-        "none";
-
-      const campoCodigo =
-        document.getElementById("codigo");
-
+      modalCodigoIncorreto.style.display = "none";
+      const campoCodigo = document.getElementById("codigo");
       campoCodigo.value = "";
-
       campoCodigo.focus();
-
     };
-
 
     /* MODAL CÓDIGO DUPLICADO */
-
     function mostrarCodigoDuplicado(codigo) {
-
       textoCodigoDuplicado.textContent =
         `O código ${codigo} já foi bipado anteriormente.`;
-
-      modalCodigoDuplicado.style.display =
-        "flex";
-
+      modalCodigoDuplicado.style.display = "flex";
       setTimeout(() => {
-
         fecharCodigoDuplicado.focus();
-
       }, 0);
-
     }
 
-
     fecharCodigoDuplicado.onclick = () => {
-
-      modalCodigoDuplicado.style.display =
-        "none";
-
-      const campoCodigo =
-        document.getElementById("codigo");
-
+      modalCodigoDuplicado.style.display = "none";
+      const campoCodigo = document.getElementById("codigo");
       campoCodigo.value = "";
-
       campoCodigo.focus();
-
     };
 
-
     /* ENVIO / BIPAGEM */
-
     form.addEventListener("submit", e => {
-
       e.preventDefault();
-
       erroMsg.textContent = "";
 
+      const base = selectBase.value.trim();
+      const setor = selectSetor.value.trim();
+      const codigoBipado = document.getElementById("codigo").value.trim().toUpperCase();
 
-      const base =
-        selectBase.value;
+      if (!base) {
+        erroMsg.textContent = "Por favor, selecione o AUDITOR.";
+        return;
+      }
 
-      const setor =
-        selectSetor.value;
+      if (!setor) {
+        erroMsg.textContent = "Por favor, selecione o FLUXO.";
+        return;
+      }
 
-      const codigoBipado
+      const codigo = processarCodigoBipado(codigoBipado);
+
+      if (!codigo) {
+        tocarErro();
+        mostrarCodigoIncorreto(codigoBipado);
+        return;
+      }
+
+      if (!/^[A-Z0-9]+$/.test(codigo)) {
+        tocarErro();
+        mostrarCodigoIncorreto(codigo);
+        return;
+      }
+
+      if (!codigo.endsWith("TX")) {
+        tocarErro();
+        mostrarCodigoIncorreto(codigo);
+        return;
+      }
+
+      if (dados.some(d => d.codigo === codigo)) {
+        tocarErro();
+        mostrarCodigoDuplicado(codigo);
+        return;
+      }
+
+      if (dados.length >= LIMITE) {
+        erroMsg.textContent = "Limite atingido, não é possível adicionar mais.";
+        return;
+      }
+
+      const dataHora = new Date().toLocaleString("pt-BR");
+
+      dados.push({
+        base: base,
+        setor: setor,
+        codigo: codigo,
+        dataHora: dataHora
+      });
+
+      salvarDados();
+      ultimoCodigo.textContent = codigo;
+      document.getElementById("codigo").value = "";
+      salvarUltimosSelects();
+      atualizarUI();
+    });
+
+    /* MODAL DA TABELA */
+    botaoTabela.onclick = () => {
+      modalTabela.style.display = "flex";
+      form.classList.add("hidden");
+      botaoTabela.classList.add("hidden");
+      botaoExportar.classList.add("hidden");
+      botaoLimpar.classList.add("hidden");
+      document.getElementById("top-info").classList.add("hidden");
+      document.getElementById("rodape").classList.add("hidden");
+      if (tratativaNcContainer) tratativaNcContainer.classList.add("hidden");
+      erroMsg.textContent = "";
+      limiteMsg.textContent = "";
+    };
+
+    botaoOcultar.onclick = () => {
+      modalTabela.style.display = "none";
+      form.classList.remove("hidden");
+      botaoTabela.classList.remove("hidden");
+      botaoExportar.classList.remove("hidden");
+      botaoLimpar.classList.remove("hidden");
+      document.getElementById("top-info").classList.remove("hidden");
+      document.getElementById("rodape").classList.remove("hidden");
+      if (tratativaNcContainer) tratativaNcContainer.classList.remove("hidden");
+      document.getElementById("codigo").focus();
+    };
+
+    /* EXPORTAR EXCEL */
+    function formatarDataHoraDDMMYY24H(data) {
+      const dia = String(data.getDate()).padStart(2, "0");
+      const mes = String(data.getMonth() + 1).padStart(2, "0");
+      const ano = String(data.getFullYear()).slice(-2);
+      const hora = String(data.getHours()).padStart(2, "0");
+      const minuto = String(data.getMinutes()).padStart(2, "0");
+      return `${dia}-${mes}-${ano} ${hora}:${minuto}`;
+    }
+
+    function limparNomeArquivo(nome) {
+      return nome.replace(/[\\:*?"<>|]/g, "-").trim();
+    }
+
+    function exportarExcel() {
+      const linhas = dados.map(d => [d.codigo]);
+
+      const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "AUDITORIA CORREIOS");
+
+      const dataHoraFormatada = formatarDataHoraDDMMYY24H(new Date());
+      const auditor = (selectBase.value || "SEM AUDITOR").trim();
+      const fluxo = (selectSetor.value || "SEM FLUXO").trim();
+
+      const nomeBruto = `AUDITORIA CORREIOS - ${fluxo} ${dataHoraFormatada} por ${auditor}.xlsx`;
+      const nomeArquivo = limparNomeArquivo(nomeBruto);
+
+      XLSX.writeFile(workbook, nomeArquivo);
+    }
+
+    botaoExportar.onclick = () => {
+      confirmacaoExportar.style.display = "flex";
+    };
+
+    botaoExportarModal.onclick = () => {
+      confirmacaoExportar.style.display = "flex";
+    };
+
+    btnSimExportar.onclick = () => {
+      exportarExcel();
+
+      dados = [];
+      salvarDados();
+      ultimoCodigo.textContent = "-";
+      limparUltimosSelects();
+      carregarUltimosSelects();
+      atualizarUI();
+      confirmacaoExportar.style.display = "none";
+    };
+
+    btnNaoExportar.onclick = () => {
+      confirmacaoExportar.style.display = "none";
+    };
+
+    /* LIMPAR TUDO */
+    botaoLimpar.onclick = () => {
+      confirmacaoLimpar.style.display = "flex";
+    };
+
+    btnSimLimpar.onclick = () => {
+      dados = [];
+      salvarDados();
+      ultimoCodigo.textContent = "-";
+      limparUltimosSelects();
+      carregarUltimosSelects();
+      atualizarUI();
+      confirmacaoLimpar.style.display = "none";
+    };
+
+    btnNaoLimpar.onclick = () => {
+      confirmacaoLimpar.style.display = "none";
+    };
+
+    carregarUltimosSelects();
+    atualizarUI();
+  </script>
+
+</body>
+</html>
