@@ -203,15 +203,21 @@
       padding-bottom: 10px;
     }
 
-    /* Botão pequeno inferior para TRATATIVA NC */
-    #tratativa-nc-container {
+    /* Botões pequenos inferiores lado a lado */
+    #links-auditorias-container {
       margin-top: 6px;
       padding-bottom: 20px;
+      padding-left: 10px;
+      padding-right: 10px;
       display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
       justify-content: center;
+      align-items: center;
+      gap: 8px;
     }
 
-    .btn-tratativa-nc {
+    .btn-auditoria-secundaria {
       display: inline-block;
       padding: 5px 10px;
       font-size: 11px;
@@ -221,10 +227,11 @@
       background-color: #ffffff;
       border: 1px solid #888;
       border-radius: 4px;
+      white-space: nowrap;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .btn-tratativa-nc:hover {
+    .btn-auditoria-secundaria:hover {
       background-color: #e6e6e6;
       color: #000;
     }
@@ -476,10 +483,13 @@
     <span id="restantes">2500</span>
   </div>
 
-  <!-- BOTÃO INFERIOR TRATATIVA NC -->
-  <div id="tratativa-nc-container">
-    <a href="tratativa-nc/tratativaNC.html" class="btn-tratativa-nc">
+  <!-- BOTÕES INFERIORES LADO A LADO -->
+  <div id="links-auditorias-container">
+    <a href="tratativa-nc/tratativaNC.html" class="btn-auditoria-secundaria">
       TRATATIVA NC - Auditoria
+    </a>
+    <a href="coleta/coleta.html" class="btn-auditoria-secundaria">
+      COLETA - Auditoria
     </a>
   </div>
 
@@ -545,7 +555,7 @@
     const botaoExportar = document.getElementById("botao-exportar");
     const botaoExportarModal = document.getElementById("botao-exportar-modal");
     const botaoLimpar = document.getElementById("botao-limpar");
-    const tratativaNcContainer = document.getElementById("tratativa-nc-container");
+    const linksAuditoriasContainer = document.getElementById("links-auditorias-container");
     const confirmacaoExportar = document.getElementById("confirmacao-exportar");
     const btnSimExportar = document.getElementById("confirmar-sim-exportar");
     const btnNaoExportar = document.getElementById("confirmar-nao-exportar");
@@ -751,7 +761,7 @@
       botaoLimpar.classList.add("hidden");
       document.getElementById("top-info").classList.add("hidden");
       document.getElementById("rodape").classList.add("hidden");
-      if (tratativaNcContainer) tratativaNcContainer.classList.add("hidden");
+      if (linksAuditoriasContainer) linksAuditoriasContainer.classList.add("hidden");
       erroMsg.textContent = "";
       limiteMsg.textContent = "";
     };
@@ -764,7 +774,7 @@
       botaoLimpar.classList.remove("hidden");
       document.getElementById("top-info").classList.remove("hidden");
       document.getElementById("rodape").classList.remove("hidden");
-      if (tratativaNcContainer) tratativaNcContainer.classList.remove("hidden");
+      if (linksAuditoriasContainer) linksAuditoriasContainer.classList.remove("hidden");
       document.getElementById("codigo").focus();
     };
 
