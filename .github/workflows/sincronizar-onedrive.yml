@@ -1,1 +1,60 @@
+name: Sincronizar Planilha SharePoint/OneDrive
 
+on:
+  schedule:
+    # Roda a cada 30 minutos em UTC (ajuste conforme o horário que você quiser)
+    - cron: "*/30 * * * *"
+  # Permite rodar manualmente pela aba Actions quando quiser testar
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sincronizar-planilha:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fazer checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Baixar planilha do SharePoint usando o secret NC
+        env:
+          URL_PLANILHA: ${{ secrets.NC }}
+        run: |
+          set -e
+          ARQUIVO_DESTINO="TRATATIVAS NC 2026.xlsx"
+          ARQUIVO_TEMP="/tmp/planilha_baixada.xlsx"
+
+          if [ -z "$URL_PLANILHA" ]; then
+            echo "Erro: secret NC está vazio ou não foi encontrado."
+            exit 1
+          fi
+
+          # Tenta baixar seguindo redirecionamentos
+          curl -L -sS --fail "$URL_PLANILHA" -o "$ARQUIVO_TEMP"
+
+          # Verifica se o arquivo parece um .xlsx válido (começa com 'PK' de pacote ZIP)
+          PRIMEIROS_BYTES=$(head -c 2 "$ARQUIVO_TEMP" || true)
+          if [ "$PRIMEIROS_BYTES" != "PK" ]; then
+            echo "Aviso: o link não retornou um arquivo .xlsx válido (provavelmente exigiu login ou retornou página HTML)."
+            echo "Primeiras linhas recebidas:"
+            head -c 300 "$ARQUIVO_TEMP" || true
+            exit 1
+          fi
+
+          mv "$ARQUIVO_TEMP" "$ARQUIVO_DESTINO"
+
+      - name: Fazer commit e push se houve alteração
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$(git status --porcelain)" ]; then
+            git add "TRATATIVAS NC 2026.xlsx"
+            git commit -m "chore: sincroniza TRATATIVAS NC 2026.xlsx do SharePoint"
+            git push
+          else
+            echo "Nenhuma alteração detectada na planilha."
+          fi
