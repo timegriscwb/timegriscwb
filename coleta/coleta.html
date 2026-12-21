@@ -329,6 +329,22 @@
       box-shadow: none;
     }
 
+    /* Botão de alternância de modo de código */
+    #btn-modo-codigo {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto 12px auto;
+      padding: 9px 16px;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+
+    #btn-modo-codigo.modo-livre {
+      background: linear-gradient(180deg, rgba(217, 152, 43, 0.94) 0%, rgba(180, 110, 12, 0.94) 48%, rgba(130, 74, 4, 0.96) 52%, rgba(98, 54, 2, 0.97) 100%);
+      box-shadow: 0 6px 16px rgba(130, 74, 4, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
     /* Botão enviar */
     #btn-enviar {
       display: block;
@@ -637,6 +653,10 @@
       />
     </div>
 
+    <button type="button" id="btn-modo-codigo" aria-pressed="false">
+      MODO: APENAS TX
+    </button>
+
     <button type="submit" id="btn-enviar">
       ENVIAR
     </button>
@@ -734,6 +754,7 @@
     const contador = document.getElementById("contador");
     const ultimoCodigo = document.getElementById("ultimo-codigo");
     const restantes = document.getElementById("restantes");
+    const btnModoCodigo = document.getElementById("btn-modo-codigo");
     const btnEnviar = document.getElementById("btn-enviar");
     const erroMsg = document.getElementById("mensagem-erro");
     const limiteMsg = document.getElementById("mensagem-limite");
@@ -756,6 +777,27 @@
     const selectBase = document.getElementById("base");
 
     let dados = JSON.parse(localStorage.getItem("dadosColeta") || "[]");
+    let modoQualquerCodigo = localStorage.getItem("modoQualquerCodigoColeta") === "true";
+
+    function atualizarBotaoModoCodigo() {
+      if (modoQualquerCodigo) {
+        btnModoCodigo.textContent = "MODO: QUALQUER CÓDIGO";
+        btnModoCodigo.classList.add("modo-livre");
+        btnModoCodigo.setAttribute("aria-pressed", "true");
+      } else {
+        btnModoCodigo.textContent = "MODO: APENAS TX";
+        btnModoCodigo.classList.remove("modo-livre");
+        btnModoCodigo.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    btnModoCodigo.onclick = () => {
+      modoQualquerCodigo = !modoQualquerCodigo;
+      localStorage.setItem("modoQualquerCodigoColeta", String(modoQualquerCodigo));
+      atualizarBotaoModoCodigo();
+      esconderAlertaBipagem();
+      document.getElementById("codigo").focus();
+    };
 
     function salvarDados() {
       localStorage.setItem("dadosColeta", JSON.stringify(dados));
@@ -867,24 +909,35 @@
         somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
       }
 
-      const codigo = processarCodigoBipado(codigoBipado);
+      let codigo;
 
-      if (!codigo) {
-        tocarErro();
-        mostrarCodigoIncorreto(codigoBipado);
-        return;
-      }
+      if (modoQualquerCodigo) {
+        if (!codigoBipado) {
+          tocarErro();
+          mostrarCodigoIncorreto(codigoBipado);
+          return;
+        }
+        codigo = codigoBipado;
+      } else {
+        codigo = processarCodigoBipado(codigoBipado);
 
-      if (!/^[A-Z0-9]+$/.test(codigo)) {
-        tocarErro();
-        mostrarCodigoIncorreto(codigo);
-        return;
-      }
+        if (!codigo) {
+          tocarErro();
+          mostrarCodigoIncorreto(codigoBipado);
+          return;
+        }
 
-      if (!codigo.endsWith("TX")) {
-        tocarErro();
-        mostrarCodigoIncorreto(codigo);
-        return;
+        if (!/^[A-Z0-9]+$/.test(codigo)) {
+          tocarErro();
+          mostrarCodigoIncorreto(codigo);
+          return;
+        }
+
+        if (!codigo.endsWith("TX")) {
+          tocarErro();
+          mostrarCodigoIncorreto(codigo);
+          return;
+        }
       }
 
       if (dados.some(d => d.codigo === codigo)) {
@@ -1014,6 +1067,7 @@
       confirmacaoLimpar.style.display = "none";
     };
 
+    atualizarBotaoModoCodigo();
     carregarUltimoResponsavel();
     atualizarUI();
   </script>
