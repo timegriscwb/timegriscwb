@@ -96,6 +96,74 @@
       box-sizing: border-box;
     }
 
+    /* SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO */
+    #seletor-som-container {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--borda);
+      box-shadow: 0 4px 12px rgba(0, 32, 87, 0.14);
+      opacity: 0.75;
+      transition: opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    #seletor-som-container:hover,
+    #seletor-som-container:focus-within {
+      opacity: 1;
+      background: var(--card);
+    }
+
+    .btn-som-sucesso {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.64;
+      background: var(--grad-principal);
+      box-shadow: 0 2px 6px rgba(0, 32, 87, 0.2);
+    }
+
+    .btn-som-sucesso:hover:not(:disabled) {
+      transform: scale(1.08);
+      opacity: 0.96;
+      box-shadow: 0 3px 8px rgba(199, 23, 0, 0.28);
+    }
+
+    .btn-som-sucesso.ativo {
+      opacity: 1;
+      outline: 2px solid var(--azul-escuro);
+      outline-offset: 1px;
+      box-shadow: 0 3px 9px rgba(199, 23, 0, 0.32);
+    }
+
+    .btn-som-sucesso[data-som="mudo"] {
+      background: linear-gradient(135deg, #64748b 0%, #334155 100%);
+    }
+
+    .btn-som-sucesso svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     #top-info {
       background: var(--card);
       border: 1px solid var(--borda);
@@ -518,6 +586,12 @@
       padding: 9px;
     }
 
+    @media (max-width: 560px) {
+      .header-banner {
+        padding-top: 44px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -528,6 +602,20 @@
 </head>
 
 <body>
+
+  <!-- SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO -->
+  <div id="seletor-som-container" role="group" aria-label="Som de sucesso">
+    <button type="button" class="btn-som-sucesso ativo" data-som="som1" title="Som de sucesso 1 (sucess.wav)" aria-label="Som de sucesso 1" aria-pressed="true">1</button>
+    <button type="button" class="btn-som-sucesso" data-som="som2" title="Som de sucesso 2 (sucess2.wav)" aria-label="Som de sucesso 2" aria-pressed="false">2</button>
+    <button type="button" class="btn-som-sucesso" data-som="som3" title="Som de sucesso 3 (sucess3.wav)" aria-label="Som de sucesso 3" aria-pressed="false">3</button>
+    <button type="button" class="btn-som-sucesso" data-som="mudo" title="Sem som de sucesso" aria-label="Sem som de sucesso" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
 
   <div class="header-banner">
     AUDITORIA - TRATATIVA NC
@@ -683,6 +771,12 @@
   <script>
     const FOCO_AUDITORIA = "TRATATIVA NC";
     const LIMITE = 2500;
+    const CHAVE_SOM_SUCESSO = "somSucessoTratativaNC";
+    const ARQUIVOS_SOM_SUCESSO = {
+      som1: "sound/sucess.wav",
+      som2: "sound/sucess2.wav",
+      som3: "sound/sucess3.wav"
+    };
 
     const form = document.getElementById("meuFormulario");
     const tabelaBody = document.querySelector("#tabela tbody");
@@ -698,6 +792,8 @@
     const botaoExportar = document.getElementById("botao-exportar");
     const botaoExportarModal = document.getElementById("botao-exportar-modal");
     const botaoLimpar = document.getElementById("botao-limpar");
+    const seletorSomContainer = document.getElementById("seletor-som-container");
+    const botoesSomSucesso = document.querySelectorAll(".btn-som-sucesso");
     const confirmacaoExportar = document.getElementById("confirmacao-exportar");
     const btnSimExportar = document.getElementById("confirmar-sim-exportar");
     const btnNaoExportar = document.getElementById("confirmar-nao-exportar");
@@ -711,17 +807,55 @@
     const selectBase = document.getElementById("base");
 
     const somErro = new Audio("sound/failed.wav");
-    const somSucesso = new Audio("sound/sucess.wav");
+    const cacheSonsSucesso = {};
+
+    function obterAudio(src) {
+      if (!cacheSonsSucesso[src]) {
+        cacheSonsSucesso[src] = new Audio(src);
+      }
+      return cacheSonsSucesso[src];
+    }
+
+    let somSucessoSelecionado = localStorage.getItem(CHAVE_SOM_SUCESSO) || "som1";
+    if (!["som1", "som2", "som3", "mudo"].includes(somSucessoSelecionado)) {
+      somSucessoSelecionado = "som1";
+    }
 
     function tocarErro() {
       somErro.currentTime = 0;
       somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
     }
 
-    function tocarSucesso() {
-      somSucesso.currentTime = 0;
-      somSucesso.play().catch(err => console.warn("Áudio bloqueado:", err));
+    function reproduzirAudioSucesso(opcaoSom) {
+      if (!opcaoSom || opcaoSom === "mudo") return;
+      const src = ARQUIVOS_SOM_SUCESSO[opcaoSom];
+      if (!src) return;
+      const audio = obterAudio(src);
+      audio.currentTime = 0;
+      audio.play().catch(err => console.warn("Áudio bloqueado:", err));
     }
+
+    function tocarSucesso() {
+      reproduzirAudioSucesso(somSucessoSelecionado);
+    }
+
+    function atualizarBotoesSomSucesso() {
+      botoesSomSucesso.forEach(btn => {
+        const selecionado = btn.dataset.som === somSucessoSelecionado;
+        btn.classList.toggle("ativo", selecionado);
+        btn.setAttribute("aria-pressed", String(selecionado));
+      });
+    }
+
+    botoesSomSucesso.forEach(btn => {
+      btn.onclick = () => {
+        somSucessoSelecionado = btn.dataset.som;
+        localStorage.setItem(CHAVE_SOM_SUCESSO, somSucessoSelecionado);
+        atualizarBotoesSomSucesso();
+        reproduzirAudioSucesso(somSucessoSelecionado);
+        document.getElementById("codigo").focus();
+      };
+    });
 
     let dados = JSON.parse(localStorage.getItem("dadosTratativaNC") || "[]");
 
@@ -886,6 +1020,7 @@
       botaoTabela.classList.add("hidden");
       botaoExportar.classList.add("hidden");
       botaoLimpar.classList.add("hidden");
+      seletorSomContainer.classList.add("hidden");
       document.getElementById("top-info").classList.add("hidden");
       document.getElementById("rodape").classList.add("hidden");
       alertaBipagem.classList.add("hidden");
@@ -899,6 +1034,7 @@
       botaoTabela.classList.remove("hidden");
       botaoExportar.classList.remove("hidden");
       botaoLimpar.classList.remove("hidden");
+      seletorSomContainer.classList.remove("hidden");
       document.getElementById("top-info").classList.remove("hidden");
       document.getElementById("rodape").classList.remove("hidden");
       alertaBipagem.classList.remove("hidden");
@@ -978,6 +1114,7 @@
       confirmacaoLimpar.style.display = "none";
     };
 
+    atualizarBotoesSomSucesso();
     carregarUltimoResponsavel();
     atualizarUI();
   </script>
