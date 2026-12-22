@@ -717,7 +717,6 @@
 
     <div class="form-group">
       <label for="codigo">CODIGO</label>
-
       <input
         type="text"
         id="codigo"
@@ -869,6 +868,19 @@
     const qtdAbaAwb = document.getElementById("qtd-aba-awb");
     const qtdAbaPedido = document.getElementById("qtd-aba-pedido");
     const qtdAbaDanfe = document.getElementById("qtd-aba-danfe");
+
+    const somErro = new Audio("sound/failed.wav");
+    const somSucesso = new Audio("sound/sucess.wav");
+
+    function tocarErro() {
+      somErro.currentTime = 0;
+      somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
+    }
+
+    function tocarSucesso() {
+      somSucesso.currentTime = 0;
+      somSucesso.play().catch(err => console.warn("Áudio bloqueado:", err));
+    }
 
     let dados = JSON.parse(localStorage.getItem("dadosColeta") || "[]");
     let modoQualquerCodigo = localStorage.getItem("modoQualquerCodigoColeta") === "true";
@@ -1079,12 +1091,6 @@
         return;
       }
 
-      const somErro = new Audio("sound/failed.wav");
-      function tocarErro() {
-        somErro.currentTime = 0;
-        somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
-      }
-
       let codigo;
 
       if (modoQualquerCodigo) {
@@ -1136,6 +1142,8 @@
 
       const categoria = classificarAba(codigo);
       const dataHora = new Date().toLocaleString("pt-BR");
+
+      tocarSucesso();
 
       dados.push({
         responsavel: responsavel,
