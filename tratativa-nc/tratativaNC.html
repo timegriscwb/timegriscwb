@@ -133,7 +133,7 @@
       transform: scale(1.08);
     }
 
-    /* ALERTA INLINE VISÍVEL (NÃO BLOQUEIA A AUDITORIA) */
+    /* ALERTA INLINE VISÍVEL (PERMITE CONTINUAR AUDITANDO) */
     #alerta-bipagem {
       display: none;
       max-width: 420px;
@@ -710,6 +710,19 @@
     const fecharAlertaBipagem = document.getElementById("fechar-alerta-bipagem");
     const selectBase = document.getElementById("base");
 
+    const somErro = new Audio("sound/failed.wav");
+    const somSucesso = new Audio("sound/sucess.wav");
+
+    function tocarErro() {
+      somErro.currentTime = 0;
+      somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
+    }
+
+    function tocarSucesso() {
+      somSucesso.currentTime = 0;
+      somSucesso.play().catch(err => console.warn("Áudio bloqueado:", err));
+    }
+
     let dados = JSON.parse(localStorage.getItem("dadosTratativaNC") || "[]");
 
     function salvarDados() {
@@ -816,12 +829,6 @@
         return;
       }
 
-      const somErro = new Audio("sound/failed.wav");
-      function tocarErro() {
-        somErro.currentTime = 0;
-        somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
-      }
-
       const codigo = processarCodigoBipado(codigoBipado);
 
       if (!codigo) {
@@ -856,6 +863,8 @@
       esconderAlertaBipagem();
 
       const dataHora = new Date().toLocaleString("pt-BR");
+
+      tocarSucesso();
 
       dados.push({
         responsavel: responsavel,
