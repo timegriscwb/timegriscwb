@@ -10,81 +10,381 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-bg-strong: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-line: rgba(0, 0, 0, 0.13);
+      --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.075);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes alertaSlideIn {
+      from {
+        transform: translateY(-5px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: "Segoe UI", Arial, sans-serif;
       text-align: center;
       margin: 0;
       padding: 0;
-      background-color: #f4f4f4;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      color: #1a1a1a;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(211, 47, 47, 0.12), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(140, 140, 140, 0.18), transparent 44%),
+        linear-gradient(155deg, #f8f8f8 0%, #ededed 52%, #e0e0e0 100%);
       box-sizing: border-box;
+    }
+
+    /* SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO */
+    #seletor-som-container {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 5px;
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      outline: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0.48;
+      transition: opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #seletor-som-container:hover,
+    #seletor-som-container:focus-within {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(255, 255, 255, 0.8);
+      outline-color: rgba(0, 0, 0, 0.14);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .btn-som-sucesso {
+      width: 23px;
+      height: 23px;
+      padding: 0;
+      border-radius: 0;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.34;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+      box-shadow: none;
+    }
+
+    .btn-som-sucesso:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.78;
+      color: #ffffff;
+      background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+      box-shadow: 0 3px 8px rgba(211, 47, 47, 0.24);
+    }
+
+    .btn-som-sucesso:active:not(:disabled) {
+      transform: translateY(1px) scale(0.95);
+      background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 100%);
+    }
+
+    .btn-som-sucesso.ativo {
+      opacity: 1;
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 3px 10px rgba(211, 47, 47, 0.36);
+    }
+
+    .btn-som-sucesso[data-som="mudo"] {
+      background: linear-gradient(135deg, #64748b 0%, #334155 100%);
+    }
+
+    .btn-som-sucesso[data-som="mudo"]:hover:not(:disabled) {
+      background: linear-gradient(135deg, #64748b 0%, #334155 100%);
+      box-shadow: 0 3px 8px rgba(51, 65, 85, 0.25);
+    }
+
+    .btn-som-sucesso[data-som="mudo"].ativo {
+      opacity: 1;
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 3px 10px rgba(51, 65, 85, 0.34);
+    }
+
+    .btn-som-sucesso svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .header-banner {
-      background-color: #d32f2f;
-      color: white;
-      padding: 20px;
-      font-size: 22px;
-      font-weight: bold;
-      margin-bottom: 30px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      width: 100%;
+      background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 6px 20px rgba(211, 47, 47, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: fadeSlideDown 0.35s ease-out both;
+      flex-shrink: 0;
     }
 
     #top-info {
-      margin-bottom: 20px;
-      font-size: 16px;
-      font-weight: bold;
+      display: inline-block;
+      margin: 4px auto;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.64) 100%);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid var(--glass-line);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeSlideUp 0.4s ease-out 0.05s both;
+      flex-shrink: 0;
+    }
+
+    #contador,
+    #ultimo-codigo,
+    #restantes {
+      color: #b71c1c;
+      font-weight: 800;
+    }
+
+    /* ALERTA INLINE VISÍVEL (PERMITE CONTINUAR AUDITANDO) */
+    #alerta-bipagem {
+      display: none;
+      max-width: 400px;
+      width: calc(100% - 20px);
+      margin: 3px auto;
+      padding: 7px 11px;
+      text-align: left;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 240, 240, 0.82) 100%);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid rgba(211, 47, 47, 0.35);
+      border-left: 4px solid #d32f2f;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: alertaSlideIn 0.18s ease-out;
+      flex-shrink: 0;
+    }
+
+    #alerta-bipagem.alerta-duplicado {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(245, 245, 245, 0.84) 100%);
+      outline: 1px solid rgba(0, 0, 0, 0.25);
+      border-left-color: #333333;
+    }
+
+    .alerta-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    #alerta-titulo {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #b71c1c;
+    }
+
+    #alerta-bipagem.alerta-duplicado #alerta-titulo {
+      color: #1a1a1a;
+    }
+
+    #alerta-texto {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    #alerta-sub {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #444444;
+    }
+
+    #fechar-alerta-bipagem {
+      padding: 1px 7px;
+      font-size: 13px;
+      line-height: 1.2;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    #fechar-alerta-bipagem:hover:not(:disabled) {
+      transform: none;
+      box-shadow: none;
     }
 
     .form-container {
-      display: inline-block;
+      display: block;
       text-align: left;
-      margin-bottom: 30px;
+      margin: 3px auto;
       max-width: 400px;
-      width: 100%;
+      width: calc(100% - 20px);
       box-sizing: border-box;
-      padding: 0 10px;
+      padding: 11px 16px 9px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.66) 100%);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid var(--glass-line);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: fadeSlideUp 0.45s ease-out 0.1s both;
+      flex-shrink: 0;
     }
 
     .form-group {
-      margin-bottom: 20px;
+      margin-bottom: 8px;
     }
 
     label {
       display: block;
       text-align: center;
-      font-weight: bold;
-      margin-bottom: 5px;
-      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+      font-size: 0.74rem;
+      letter-spacing: 0.7px;
+      color: #262626;
     }
 
     select,
     input[type="text"] {
       width: 100%;
-      height: 36px;
-      font-size: 16px;
-      border: 1px solid black;
+      height: 30px;
+      font-size: 14px;
+      color: #111111;
+      border: 1px solid rgba(0, 0, 0, 0.25);
       display: block;
       margin: 0 auto;
       box-sizing: border-box;
-      padding: 0 8px;
-      border-radius: 4px;
-      background-color: white;
+      padding: 0 9px;
+      border-radius: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 242, 242, 0.82) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #d32f2f;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.16);
     }
 
     button {
-      padding: 10px 20px;
-      font-size: 15px;
-      font-weight: bold;
+      position: relative;
+      overflow: hidden;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1a1a1a;
       cursor: pointer;
-      border: 1px solid black;
-      background-color: #e0e0e0;
-      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.26);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 224, 224, 0.78) 100%);
+      border-radius: 0;
       box-sizing: border-box;
-      transition: background-color 0.3s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      transition:
+        background 0.22s ease,
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        border-color 0.22s ease,
+        color 0.2s ease;
     }
 
     button:hover:not(:disabled) {
-      background-color: #d0d0d0;
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.48);
+      color: #000000;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(208, 208, 208, 0.9) 100%);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.13);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      background: linear-gradient(180deg, rgba(215, 215, 215, 0.92) 0%, rgba(238, 238, 238, 0.88) 100%);
     }
 
     button:disabled {
@@ -95,24 +395,37 @@
     /* Botão enviar */
     #btn-enviar {
       display: block;
-      margin: 0 auto 10px auto;
-      background-color: white;
+      margin: 5px auto 2px auto;
+      min-width: 130px;
+      padding: 6px 18px;
+      letter-spacing: 0.4px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(232, 232, 232, 0.86) 100%);
+    }
+
+    #btn-enviar:hover:not(:disabled) {
+      border-color: #d32f2f;
+      box-shadow: 0 7px 18px rgba(211, 47, 47, 0.18);
     }
 
     /* Botões principais */
     #botoes-container {
       display: flex;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 30px;
-      padding: 0 10px;
+      gap: 8px;
+      max-width: 440px;
+      width: calc(100% - 20px);
+      margin: 3px auto;
+      padding: 0;
       box-sizing: border-box;
+      animation: fadeSlideUp 0.5s ease-out 0.15s both;
+      flex-shrink: 0;
     }
 
     #botoes-container button {
       flex: 1;
-      max-width: 180px;
-      background-color: white;
+      padding: 6px 8px;
+      font-size: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(232, 232, 232, 0.78) 100%);
     }
 
     /* Tabela */
@@ -122,20 +435,37 @@
       max-width: 900px;
       margin: 0 auto 30px auto;
       box-sizing: border-box;
-      font-size: 16px;
-      background-color: white;
+      font-size: 15px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     th,
     td {
-      border: 1px solid black;
-      padding: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      padding: 9px;
       text-align: center;
       word-break: break-word;
     }
 
     th {
-      background-color: #ddd;
+      background: linear-gradient(180deg, rgba(232, 232, 232, 0.96) 0%, rgba(208, 208, 208, 0.9) 100%);
+      color: #111111;
+    }
+
+    tbody tr {
+      transition: background 0.18s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    tbody tr:hover {
+      background: rgba(211, 47, 47, 0.07);
     }
 
     /* Modal da tabela */
@@ -146,14 +476,17 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: white;
+      background: linear-gradient(160deg, rgba(247, 247, 247, 0.92) 0%, rgba(226, 226, 226, 0.94) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       z-index: 1000;
       flex-direction: column;
       box-sizing: border-box;
-      padding-top: 80px;
+      padding-top: 76px;
       align-items: center;
       overflow-y: auto;
       overflow-x: hidden;
+      animation: modalPop 0.24s ease-out both;
     }
 
     #modal-tabela #tabela {
@@ -163,21 +496,27 @@
 
     #modal-botoes-topo {
       position: fixed;
-      top: 10px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 15px;
+      gap: 12px;
       z-index: 1100;
+      padding: 6px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     #modal-botoes-topo button {
-      padding: 10px 25px;
-      background: white;
-      border: 1px solid black;
-      border-radius: 4px;
+      padding: 8px 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(230, 230, 230, 0.85) 100%);
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      border-radius: 0;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 14px;
       cursor: pointer;
     }
 
@@ -188,52 +527,78 @@
     /* Mensagens */
     #mensagem-erro,
     #mensagem-limite {
-      color: red;
+      color: #d32f2f;
       font-weight: bold;
       text-align: center;
-      font-size: 14px;
-      margin-top: 6px;
+      font-size: 11.5px;
+      margin-top: 3px;
+      min-height: 12px;
     }
 
     /* Rodapé */
     #rodape {
-      margin-top: 20px;
-      font-size: 16px;
-      font-weight: bold;
-      padding-bottom: 10px;
+      display: inline-block;
+      margin: 2px auto;
+      padding: 4px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.64) 100%);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid var(--glass-line);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeSlideUp 0.55s ease-out 0.2s both;
+      flex-shrink: 0;
     }
 
     /* Botões pequenos inferiores lado a lado */
     #links-auditorias-container {
-      margin-top: 6px;
-      padding-bottom: 20px;
-      padding-left: 10px;
-      padding-right: 10px;
+      margin: 3px auto 8px auto;
+      padding: 0 10px;
       display: flex;
       flex-direction: row;
       flex-wrap: nowrap;
       justify-content: center;
       align-items: center;
       gap: 8px;
+      animation: fadeSlideUp 0.6s ease-out 0.25s both;
+      flex-shrink: 0;
     }
 
     .btn-auditoria-secundaria {
       display: inline-block;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 4px 11px;
+      font-size: 10px;
       font-weight: bold;
       text-decoration: none;
-      color: #333;
-      background-color: #ffffff;
-      border: 1px solid #888;
-      border-radius: 4px;
+      color: #333333;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(232, 232, 232, 0.78) 100%);
+      border: 1px solid rgba(0, 0, 0, 0.24);
+      border-radius: 0;
       white-space: nowrap;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      transition:
+        background 0.22s ease,
+        color 0.2s ease,
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
     }
 
     .btn-auditoria-secundaria:hover {
-      background-color: #e6e6e6;
-      color: #000;
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.45);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(215, 215, 215, 0.9) 100%);
+      color: #000000;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-auditoria-secundaria:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     }
 
     /* Modais de confirmação */
@@ -245,115 +610,65 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 1200;
       align-items: center;
       justify-content: center;
     }
 
+    #confirmacao-exportar[style*="display: flex"] > div,
+    #confirmacao-limpar[style*="display: flex"] > div {
+      animation: modalPop 0.22s ease-out both;
+    }
+
     #confirmacao-exportar > div,
     #confirmacao-limpar > div {
-      background: white;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(242, 242, 242, 0.9) 100%);
       padding: 20px;
-      border-radius: 10px;
+      border-radius: 0;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      outline: 1px solid rgba(0, 0, 0, 0.2);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       text-align: center;
-      max-width: 320px;
+      max-width: 340px;
+      width: calc(100% - 32px);
+      box-sizing: border-box;
     }
 
     #confirmacao-exportar button,
     #confirmacao-limpar button {
-      margin: 10px 5px 0 5px;
-      width: 90px;
+      margin: 12px 6px 0 6px;
+      width: 96px;
       padding: 8px;
     }
 
-    /* Modal código incorreto */
-    #modal-codigo-incorreto {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0,0,0,0.65);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #modal-codigo-incorreto > div {
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      text-align: center;
-      max-width: 420px;
-      width: calc(100% - 40px);
-      box-sizing: border-box;
-      border: 2px solid red;
-    }
-
-    #modal-codigo-incorreto h3 {
-      color: red;
-      margin-top: 0;
-    }
-
-    #modal-codigo-incorreto p {
-      font-size: 16px;
-      font-weight: bold;
-      word-break: break-word;
-    }
-
-    #fechar-codigo-incorreto {
-      margin-top: 10px;
-      width: 140px;
-      background: white;
-    }
-
-    /* Modal código duplicado */
-    #modal-codigo-duplicado {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0,0,0,0.65);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #modal-codigo-duplicado > div {
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      text-align: center;
-      max-width: 420px;
-      width: calc(100% - 40px);
-      box-sizing: border-box;
-      border: 2px solid red;
-    }
-
-    #modal-codigo-duplicado h3 {
-      color: red;
-      margin-top: 0;
-    }
-
-    #modal-codigo-duplicado p {
-      font-size: 16px;
-      font-weight: bold;
-      word-break: break-word;
-    }
-
-    #fechar-codigo-duplicado {
-      margin-top: 10px;
-      width: 140px;
-      background: white;
+    @media (max-width: 560px) {
+      .header-banner {
+        padding-top: 38px;
+      }
     }
   </style>
 </head>
 
 <body>
+
+  <!-- SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO -->
+  <div id="seletor-som-container" role="group" aria-label="Som de sucesso">
+    <button type="button" class="btn-som-sucesso ativo" data-som="som1" title="Som de sucesso 1 (sucess.wav)" aria-label="Som de sucesso 1" aria-pressed="true">1</button>
+    <button type="button" class="btn-som-sucesso" data-som="som2" title="Som de sucesso 2 (sucess2.wav)" aria-label="Som de sucesso 2" aria-pressed="false">2</button>
+    <button type="button" class="btn-som-sucesso" data-som="som3" title="Som de sucesso 3 (sucess3.wav)" aria-label="Som de sucesso 3" aria-pressed="false">3</button>
+    <button type="button" class="btn-som-sucesso" data-som="mudo" title="Sem som de sucesso" aria-label="Sem som de sucesso" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
 
   <div class="header-banner">
     AUDITORIA DOS CORREIOS
@@ -365,6 +680,16 @@
     |
     Último código:
     <span id="ultimo-codigo">-</span>
+  </div>
+
+  <!-- ALERTA INLINE VISÍVEL (PERMITE CONTINUAR AUDITANDO) -->
+  <div id="alerta-bipagem" role="alert" aria-live="assertive">
+    <div class="alerta-topo">
+      <span id="alerta-titulo">CÓDIGO INCORRETO</span>
+      <button id="fechar-alerta-bipagem" type="button" title="Ocultar aviso">×</button>
+    </div>
+    <p id="alerta-texto"></p>
+    <p id="alerta-sub">Por favor, tente bipar o código novamente.</p>
   </div>
 
   <!-- FORMULÁRIO -->
@@ -517,28 +842,6 @@
     </div>
   </div>
 
-  <!-- MODAL CÓDIGO INCORRETO -->
-  <div id="modal-codigo-incorreto">
-    <div>
-      <h3>CÓDIGO INCORRETO</h3>
-      <p id="texto-codigo-incorreto">
-        O código bipado não é permitido.
-      </p>
-      <button id="fechar-codigo-incorreto" type="button">FECHAR</button>
-    </div>
-  </div>
-
-  <!-- MODAL CÓDIGO DUPLICADO -->
-  <div id="modal-codigo-duplicado">
-    <div>
-      <h3>CÓDIGO JÁ BIPADO</h3>
-      <p id="texto-codigo-duplicado">
-        Este código já foi registrado na auditoria.
-      </p>
-      <button id="fechar-codigo-duplicado" type="button">FECHAR</button>
-    </div>
-  </div>
-
   <script>
     /* ELEMENTOS DA PÁGINA */
     const form = document.getElementById("meuFormulario");
@@ -555,6 +858,8 @@
     const botaoExportar = document.getElementById("botao-exportar");
     const botaoExportarModal = document.getElementById("botao-exportar-modal");
     const botaoLimpar = document.getElementById("botao-limpar");
+    const seletorSomContainer = document.getElementById("seletor-som-container");
+    const botoesSomSucesso = document.querySelectorAll(".btn-som-sucesso");
     const linksAuditoriasContainer = document.getElementById("links-auditorias-container");
     const confirmacaoExportar = document.getElementById("confirmacao-exportar");
     const btnSimExportar = document.getElementById("confirmar-sim-exportar");
@@ -562,24 +867,74 @@
     const confirmacaoLimpar = document.getElementById("confirmacao-limpar");
     const btnSimLimpar = document.getElementById("confirmar-sim-limpar");
     const btnNaoLimpar = document.getElementById("confirmar-nao-limpar");
-    const modalCodigoIncorreto = document.getElementById("modal-codigo-incorreto");
-    const textoCodigoIncorreto = document.getElementById("texto-codigo-incorreto");
-    const fecharCodigoIncorreto = document.getElementById("fechar-codigo-incorreto");
-    const modalCodigoDuplicado = document.getElementById("modal-codigo-duplicado");
-    const textoCodigoDuplicado = document.getElementById("texto-codigo-duplicado");
-    const fecharCodigoDuplicado = document.getElementById("fechar-codigo-duplicado");
+    const alertaBipagem = document.getElementById("alerta-bipagem");
+    const alertaTitulo = document.getElementById("alerta-titulo");
+    const alertaTexto = document.getElementById("alerta-texto");
+    const fecharAlertaBipagem = document.getElementById("fechar-alerta-bipagem");
     const selectBase = document.getElementById("base");
     const selectSetor = document.getElementById("setor");
 
     /* CONFIGURAÇÕES */
     const LIMITE = 2500;
+    const CHAVE_SOM_SUCESSO = "somSucessoCorreios";
+    const ARQUIVOS_SOM_SUCESSO = {
+      som1: "sound/sucess.wav",
+      som2: "sound/sucess2.wav",
+      som3: "sound/sucess3.wav"
+    };
+
     let dados = JSON.parse(localStorage.getItem("dadosInventario") || "[]");
 
     const somErro = new Audio("sound/failed.wav");
+    const cacheSonsSucesso = {};
+
+    function obterAudio(src) {
+      if (!cacheSonsSucesso[src]) {
+        cacheSonsSucesso[src] = new Audio(src);
+      }
+      return cacheSonsSucesso[src];
+    }
+
+    let somSucessoSelecionado = localStorage.getItem(CHAVE_SOM_SUCESSO) || "som1";
+    if (!["som1", "som2", "som3", "mudo"].includes(somSucessoSelecionado)) {
+      somSucessoSelecionado = "som1";
+    }
+
     function tocarErro() {
       somErro.currentTime = 0;
       somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
     }
+
+    function reproduzirAudioSucesso(opcaoSom) {
+      if (!opcaoSom || opcaoSom === "mudo") return;
+      const src = ARQUIVOS_SOM_SUCESSO[opcaoSom];
+      if (!src) return;
+      const audio = obterAudio(src);
+      audio.currentTime = 0;
+      audio.play().catch(err => console.warn("Áudio bloqueado:", err));
+    }
+
+    function tocarSucesso() {
+      reproduzirAudioSucesso(somSucessoSelecionado);
+    }
+
+    function atualizarBotoesSomSucesso() {
+      botoesSomSucesso.forEach(btn => {
+        const selecionado = btn.dataset.som === somSucessoSelecionado;
+        btn.classList.toggle("ativo", selecionado);
+        btn.setAttribute("aria-pressed", String(selecionado));
+      });
+    }
+
+    botoesSomSucesso.forEach(btn => {
+      btn.onclick = () => {
+        somSucessoSelecionado = btn.dataset.som;
+        localStorage.setItem(CHAVE_SOM_SUCESSO, somSucessoSelecionado);
+        atualizarBotoesSomSucesso();
+        reproduzirAudioSucesso(somSucessoSelecionado);
+        document.getElementById("codigo").focus();
+      };
+    });
 
     /* SALVAR DADOS */
     function salvarDados() {
@@ -632,6 +987,28 @@
       }
     }
 
+    /* ALERTA INLINE DE BIPAGEM */
+    function esconderAlertaBipagem() {
+      alertaBipagem.style.display = "none";
+      alertaBipagem.classList.remove("alerta-duplicado");
+    }
+
+    function exibirAlertaBipagem(titulo, mensagem, duplicado = false) {
+      alertaTitulo.textContent = titulo;
+      alertaTexto.textContent = mensagem;
+      alertaBipagem.classList.toggle("alerta-duplicado", duplicado);
+      alertaBipagem.style.display = "block";
+
+      const campoCodigo = document.getElementById("codigo");
+      campoCodigo.value = "";
+      campoCodigo.focus();
+    }
+
+    fecharAlertaBipagem.onclick = () => {
+      esconderAlertaBipagem();
+      document.getElementById("codigo").focus();
+    };
+
     /*
        PROCESSAMENTO DOS CÓDIGOS
        ACEITA: AD + 9 números + BR (ou extrai AD...BR dentro de códigos longos)
@@ -652,39 +1029,21 @@
       return null;
     }
 
-    /* MODAL CÓDIGO INCORRETO */
     function mostrarCodigoIncorreto(codigo) {
-      textoCodigoIncorreto.textContent =
-        `Código não permitido: ${codigo}. Feche esta mensagem para continuar a auditoria.`;
-      modalCodigoIncorreto.style.display = "flex";
-      setTimeout(() => {
-        fecharCodigoIncorreto.focus();
-      }, 0);
+      exibirAlertaBipagem(
+        "CÓDIGO INCORRETO",
+        `Código não permitido: ${codigo}.`,
+        false
+      );
     }
 
-    fecharCodigoIncorreto.onclick = () => {
-      modalCodigoIncorreto.style.display = "none";
-      const campoCodigo = document.getElementById("codigo");
-      campoCodigo.value = "";
-      campoCodigo.focus();
-    };
-
-    /* MODAL CÓDIGO DUPLICADO */
     function mostrarCodigoDuplicado(codigo) {
-      textoCodigoDuplicado.textContent =
-        `O código ${codigo} já foi bipado anteriormente.`;
-      modalCodigoDuplicado.style.display = "flex";
-      setTimeout(() => {
-        fecharCodigoDuplicado.focus();
-      }, 0);
+      exibirAlertaBipagem(
+        "CÓDIGO JÁ BIPADO",
+        `O código ${codigo} já foi bipado anteriormente.`,
+        true
+      );
     }
-
-    fecharCodigoDuplicado.onclick = () => {
-      modalCodigoDuplicado.style.display = "none";
-      const campoCodigo = document.getElementById("codigo");
-      campoCodigo.value = "";
-      campoCodigo.focus();
-    };
 
     /* ENVIO / BIPAGEM */
     form.addEventListener("submit", e => {
@@ -736,7 +1095,11 @@
         return;
       }
 
+      esconderAlertaBipagem();
+
       const dataHora = new Date().toLocaleString("pt-BR");
+
+      tocarSucesso();
 
       dados.push({
         base: base,
@@ -759,8 +1122,10 @@
       botaoTabela.classList.add("hidden");
       botaoExportar.classList.add("hidden");
       botaoLimpar.classList.add("hidden");
+      seletorSomContainer.classList.add("hidden");
       document.getElementById("top-info").classList.add("hidden");
       document.getElementById("rodape").classList.add("hidden");
+      alertaBipagem.classList.add("hidden");
       if (linksAuditoriasContainer) linksAuditoriasContainer.classList.add("hidden");
       erroMsg.textContent = "";
       limiteMsg.textContent = "";
@@ -772,8 +1137,10 @@
       botaoTabela.classList.remove("hidden");
       botaoExportar.classList.remove("hidden");
       botaoLimpar.classList.remove("hidden");
+      seletorSomContainer.classList.remove("hidden");
       document.getElementById("top-info").classList.remove("hidden");
       document.getElementById("rodape").classList.remove("hidden");
+      alertaBipagem.classList.remove("hidden");
       if (linksAuditoriasContainer) linksAuditoriasContainer.classList.remove("hidden");
       document.getElementById("codigo").focus();
     };
@@ -825,6 +1192,7 @@
       ultimoCodigo.textContent = "-";
       limparUltimosSelects();
       carregarUltimosSelects();
+      esconderAlertaBipagem();
       atualizarUI();
       confirmacaoExportar.style.display = "none";
     };
@@ -844,6 +1212,7 @@
       ultimoCodigo.textContent = "-";
       limparUltimosSelects();
       carregarUltimosSelects();
+      esconderAlertaBipagem();
       atualizarUI();
       confirmacaoLimpar.style.display = "none";
     };
@@ -852,6 +1221,7 @@
       confirmacaoLimpar.style.display = "none";
     };
 
+    atualizarBotoesSomSucesso();
     carregarUltimosSelects();
     atualizarUI();
   </script>
