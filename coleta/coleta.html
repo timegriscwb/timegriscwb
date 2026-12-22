@@ -22,8 +22,8 @@
       --verde-escuro: #3d6629;
       --marrom-escuro: #075230;
       --fundo: #e7efe9;
-      --card: rgba(255, 255, 255, 0.62);
-      --card-forte: rgba(255, 255, 255, 0.78);
+      --card: rgba(255, 255, 255, 0.64);
+      --card-forte: rgba(255, 255, 255, 0.80);
       --texto: #132219;
       --borda-vidro: rgba(255, 255, 255, 0.72);
       --borda-sutil: rgba(7, 82, 48, 0.16);
@@ -53,15 +53,6 @@
       }
     }
 
-    @keyframes pulseScale {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.03);
-      }
-    }
-
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
       text-align: center;
@@ -73,7 +64,6 @@
         radial-gradient(circle at 88% 14%, rgba(7, 82, 48, 0.28), transparent 44%),
         radial-gradient(circle at 50% 85%, rgba(120, 185, 145, 0.32), transparent 50%),
         linear-gradient(160deg, #eef4ef 0%, #dce8df 55%, #e5efe8 100%);
-      background-attachment: fixed;
       color: var(--texto);
       box-sizing: border-box;
       min-height: 100vh;
@@ -83,8 +73,8 @@
     .header-banner {
       position: relative;
       background: var(--grad-principal);
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
       color: #ffffff;
       padding: 20px 16px;
       font-size: 22px;
@@ -106,8 +96,8 @@
 
     #top-info {
       background: var(--card);
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
       border: 1px solid var(--borda-vidro);
       border-top: 3px solid rgba(79, 125, 56, 0.75);
       max-width: 420px;
@@ -117,7 +107,7 @@
       font-size: 15px;
       font-weight: 700;
       box-shadow: var(--sombra-aero);
-      transition: transform 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.18s ease, background-color 0.18s ease;
     }
 
     #top-info:hover {
@@ -134,7 +124,7 @@
       color: transparent;
       font-weight: 800;
       display: inline-block;
-      transition: transform 0.2s ease;
+      transition: transform 0.18s ease;
     }
 
     #contador:hover,
@@ -153,17 +143,17 @@
       border-radius: 12px;
       text-align: left;
       box-sizing: border-box;
-      background: rgba(255, 244, 242, 0.86);
-      backdrop-filter: blur(16px) saturate(155%);
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
+      background: rgba(255, 244, 242, 0.90);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       border: 1px solid rgba(255, 255, 255, 0.85);
       border-left: 5px solid #c62828;
       box-shadow: 0 10px 24px rgba(150, 20, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      animation: alertaSlideIn 0.2s ease-out;
+      animation: alertaSlideIn 0.18s ease-out;
     }
 
     #alerta-bipagem.alerta-duplicado {
-      background: rgba(255, 250, 232, 0.88);
+      background: rgba(255, 250, 232, 0.92);
       border-left-color: #d97706;
       box-shadow: 0 10px 24px rgba(180, 100, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
@@ -204,7 +194,7 @@
     }
 
     #fechar-alerta-bipagem {
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.85);
       color: #1f2421;
       border: 1px solid rgba(0, 0, 0, 0.15);
       border-radius: 7px;
@@ -218,7 +208,7 @@
     }
 
     #fechar-alerta-bipagem:hover {
-      background: rgba(255, 255, 255, 0.95);
+      background: #ffffff;
       transform: scale(1.06);
       box-shadow: none;
     }
@@ -233,8 +223,8 @@
       box-sizing: border-box;
       padding: 20px;
       background: var(--card);
-      backdrop-filter: blur(16px) saturate(155%);
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
       border-radius: 16px;
       border: 1px solid var(--borda-vidro);
       box-shadow: 0 12px 32px rgba(7, 45, 26, 0.16), var(--brilho-topo);
@@ -262,25 +252,23 @@
       width: 100%;
       height: 40px;
       font-size: 16px;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
       outline: 1px solid var(--borda-sutil);
       display: block;
       margin: 0 auto;
       box-sizing: border-box;
       padding: 0 10px;
       border-radius: 10px;
-      background-color: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(255, 255, 255, 0.78);
       color: var(--texto);
       box-shadow: inset 0 1px 3px rgba(7, 45, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
     select:hover,
     input[type="text"]:hover {
       transform: scale(1.01);
-      background-color: rgba(255, 255, 255, 0.88);
+      background-color: rgba(255, 255, 255, 0.9);
       border-color: rgba(79, 125, 56, 0.75);
     }
 
@@ -288,7 +276,7 @@
     input[type="text"]:focus {
       outline: none;
       transform: scale(1.015);
-      background-color: rgba(255, 255, 255, 0.94);
+      background-color: rgba(255, 255, 255, 0.96);
       border-color: var(--marrom-escuro);
       box-shadow: 0 0 0 3px rgba(79, 125, 56, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
@@ -304,12 +292,10 @@
       border-radius: 10px;
       box-sizing: border-box;
       color: #ffffff;
-      background: linear-gradient(180deg, rgba(114, 166, 82, 0.92) 0%, rgba(79, 125, 56, 0.92) 48%, rgba(7, 82, 48, 0.95) 52%, rgba(5, 61, 36, 0.96) 100%);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(114, 166, 82, 0.94) 0%, rgba(79, 125, 56, 0.94) 48%, rgba(7, 82, 48, 0.96) 52%, rgba(5, 61, 36, 0.97) 100%);
       box-shadow: 0 6px 16px rgba(7, 52, 32, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, --ang-botao 0.28s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, --ang-botao 0.24s ease;
     }
 
     button:hover:not(:disabled) {
@@ -341,7 +327,7 @@
     }
 
     #btn-modo-codigo.modo-livre {
-      background: linear-gradient(180deg, rgba(217, 152, 43, 0.94) 0%, rgba(180, 110, 12, 0.94) 48%, rgba(130, 74, 4, 0.96) 52%, rgba(98, 54, 2, 0.97) 100%);
+      background: linear-gradient(180deg, rgba(217, 152, 43, 0.95) 0%, rgba(180, 110, 12, 0.95) 48%, rgba(130, 74, 4, 0.97) 52%, rgba(98, 54, 2, 0.98) 100%);
       box-shadow: 0 6px 16px rgba(130, 74, 4, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
@@ -354,11 +340,9 @@
       padding: 12px 24px;
       font-size: 16px;
       letter-spacing: 0.5px;
-      animation: pulseScale 3.2s ease-in-out infinite;
     }
 
     #btn-enviar:hover:not(:disabled) {
-      animation: none;
       transform: scale(1.05);
     }
 
@@ -376,14 +360,12 @@
     #botoes-container button,
     #botao-exportar-modal {
       --ang-botao: 135deg;
-      background: linear-gradient(var(--ang-botao), rgba(114, 166, 82, 0.9) 0%, rgba(79, 125, 56, 0.92) 48%, rgba(7, 82, 48, 0.96) 100%);
-      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, --ang-botao 0.28s ease-out;
+      background: linear-gradient(var(--ang-botao), rgba(114, 166, 82, 0.92) 0%, rgba(79, 125, 56, 0.94) 48%, rgba(7, 82, 48, 0.97) 100%);
     }
 
     #botoes-container button:hover:not(:disabled),
     #botao-exportar-modal:hover:not(:disabled) {
       --ang-botao: 315deg;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, --ang-botao 0.2s ease-in;
     }
 
     #botoes-container button {
@@ -391,6 +373,75 @@
       max-width: 160px;
       padding: 11px 12px;
       font-size: 14px;
+    }
+
+    /* SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO */
+    #seletor-som-container {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(8px) saturate(135%);
+      -webkit-backdrop-filter: blur(8px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 12px rgba(7, 45, 26, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      opacity: 0.74;
+      transition: opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    #seletor-som-container:hover,
+    #seletor-som-container:focus-within {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .btn-som-sucesso {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.64;
+      background: linear-gradient(180deg, rgba(114, 166, 82, 0.88) 0%, rgba(7, 82, 48, 0.94) 100%);
+      box-shadow: 0 2px 6px rgba(7, 52, 32, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-som-sucesso:hover:not(:disabled) {
+      transform: scale(1.08);
+      opacity: 0.95;
+      box-shadow: 0 3px 8px rgba(7, 52, 32, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-som-sucesso.ativo {
+      opacity: 1;
+      outline: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 2px rgba(79, 125, 56, 0.35), 0 3px 9px rgba(7, 52, 32, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .btn-som-sucesso[data-som="mudo"] {
+      background: linear-gradient(180deg, rgba(122, 136, 129, 0.88) 0%, rgba(52, 65, 58, 0.95) 100%);
+    }
+
+    .btn-som-sucesso svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     /* Abas dentro do modal Consultar Peças */
@@ -426,8 +477,6 @@
       box-sizing: border-box;
       font-size: 15px;
       background-color: var(--card-forte);
-      backdrop-filter: blur(16px) saturate(150%);
-      -webkit-backdrop-filter: blur(16px) saturate(150%);
       border: 1px solid var(--borda-vidro);
       border-radius: 14px;
       overflow: hidden;
@@ -453,7 +502,7 @@
     }
 
     th {
-      background: linear-gradient(180deg, rgba(96, 148, 68, 0.92) 0%, rgba(7, 82, 48, 0.95) 100%);
+      background: linear-gradient(180deg, rgba(96, 148, 68, 0.94) 0%, rgba(7, 82, 48, 0.96) 100%);
       color: #ffffff;
       font-weight: 700;
       letter-spacing: 0.4px;
@@ -461,12 +510,11 @@
     }
 
     tbody tr {
-      transition: transform 0.15s ease, background-color 0.2s ease;
+      transition: background-color 0.15s ease;
     }
 
     tbody tr:hover {
       background: rgba(255, 255, 255, 0.72);
-      transform: scale(1.005);
     }
 
     /* Modal da tabela */
@@ -480,9 +528,9 @@
       background:
         radial-gradient(circle at 18% 12%, rgba(79, 125, 56, 0.28), transparent 45%),
         radial-gradient(circle at 82% 20%, rgba(7, 82, 48, 0.24), transparent 45%),
-        rgba(232, 241, 235, 0.78);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
+        rgba(232, 241, 235, 0.86);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
       z-index: 1000;
       flex-direction: column;
       box-sizing: border-box;
@@ -495,7 +543,7 @@
     #modal-tabela #tabela {
       flex: 0 0 auto;
       margin-bottom: 30px;
-      animation: modalScaleIn 0.22s ease-out;
+      animation: modalScaleIn 0.2s ease-out;
     }
 
     #modal-botoes-topo {
@@ -537,8 +585,8 @@
     #rodape {
       display: inline-block;
       background: var(--card);
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
       border: 1px solid var(--borda-vidro);
       border-radius: 12px;
       margin-top: 8px;
@@ -546,7 +594,7 @@
       font-size: 16px;
       font-weight: 800;
       box-shadow: var(--sombra-aero);
-      transition: transform 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.18s ease, background-color 0.18s ease;
     }
 
     #rodape:hover {
@@ -564,8 +612,8 @@
       width: 100vw;
       height: 100vh;
       background: rgba(9, 32, 20, 0.36);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 1200;
       align-items: center;
       justify-content: center;
@@ -573,9 +621,9 @@
 
     #confirmacao-exportar > div,
     #confirmacao-limpar > div {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
       padding: 24px 22px;
       border-radius: 16px;
       text-align: center;
@@ -585,7 +633,7 @@
       border: 1px solid rgba(255, 255, 255, 0.85);
       border-top: 4px solid var(--marrom-escuro);
       box-shadow: 0 18px 40px rgba(7, 45, 26, 0.28), var(--brilho-topo);
-      animation: modalScaleIn 0.2s ease-out;
+      animation: modalScaleIn 0.18s ease-out;
     }
 
     #confirmacao-exportar p,
@@ -602,6 +650,12 @@
       padding: 9px;
     }
 
+    @media (max-width: 560px) {
+      .header-banner {
+        padding-top: 44px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -610,8 +664,21 @@
     }
   </style>
 </head>
-
 <body>
+
+  <!-- SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO -->
+  <div id="seletor-som-container" role="group" aria-label="Som de sucesso">
+    <button type="button" class="btn-som-sucesso ativo" data-som="som1" title="Som de sucesso 1 (sucess.wav)" aria-label="Som de sucesso 1" aria-pressed="true">1</button>
+    <button type="button" class="btn-som-sucesso" data-som="som2" title="Som de sucesso 2 (sucess2.wav)" aria-label="Som de sucesso 2" aria-pressed="false">2</button>
+    <button type="button" class="btn-som-sucesso" data-som="som3" title="Som de sucesso 3 (sucess3.wav)" aria-label="Som de sucesso 3" aria-pressed="false">3</button>
+    <button type="button" class="btn-som-sucesso" data-som="mudo" title="Sem som de sucesso" aria-label="Sem som de sucesso" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
 
   <div class="header-banner">
     AUDITORIA - COLETA
@@ -834,9 +901,18 @@
     const FOCO_AUDITORIA = "COLETA";
     const LIMITE = 2500;
     const COLUNAS_ORDEM = ["AWB", "PEDIDO", "DANF-E"];
-    const CARACTERES_ESPECIAIS_PERMITIDOS = ["-", ",", "~", "_", "=", "+", ";", "/", "{", ">"];
+    const CARACTERES_ESPECIAIS_PERMITIDOS = new Set(["-", ",", "~", "_", "=", "+", ";", "/", "{", ">"]);
+    const CHAVE_SOM_SUCESSO = "somSucessoColeta";
+    const ARQUIVOS_SOM_SUCESSO = {
+      som1: "sound/sucess.wav",
+      som2: "sound/sucess2.wav",
+      som3: "sound/sucess3.wav"
+    };
 
     const form = document.getElementById("meuFormulario");
+    const campoCodigo = document.getElementById("codigo");
+    const topInfo = document.getElementById("top-info");
+    const rodape = document.getElementById("rodape");
     const tabelaBody = document.querySelector("#tabela tbody");
     const cabecalhoCodigoAba = document.getElementById("cabecalho-codigo-aba");
     const contador = document.getElementById("contador");
@@ -852,6 +928,8 @@
     const botaoExportar = document.getElementById("botao-exportar");
     const botaoExportarModal = document.getElementById("botao-exportar-modal");
     const botaoLimpar = document.getElementById("botao-limpar");
+    const seletorSomContainer = document.getElementById("seletor-som-container");
+    const botoesSomSucesso = document.querySelectorAll(".btn-som-sucesso");
     const confirmacaoExportar = document.getElementById("confirmacao-exportar");
     const btnSimExportar = document.getElementById("confirmar-sim-exportar");
     const btnNaoExportar = document.getElementById("confirmar-nao-exportar");
@@ -869,22 +947,65 @@
     const qtdAbaPedido = document.getElementById("qtd-aba-pedido");
     const qtdAbaDanfe = document.getElementById("qtd-aba-danfe");
 
-    const somErro = new Audio("sound/failed.wav");
-    const somSucesso = new Audio("sound/sucess.wav");
+    let somErro = null;
+    const cacheSonsSucesso = {};
+
+    function obterAudio(src) {
+      if (!cacheSonsSucesso[src]) {
+        cacheSonsSucesso[src] = new Audio(src);
+      }
+      return cacheSonsSucesso[src];
+    }
+
+    let somSucessoSelecionado = localStorage.getItem(CHAVE_SOM_SUCESSO) || "som1";
+    if (!["som1", "som2", "som3", "mudo"].includes(somSucessoSelecionado)) {
+      somSucessoSelecionado = "som1";
+    }
 
     function tocarErro() {
+      if (!somErro) {
+        somErro = new Audio("sound/failed.wav");
+      }
       somErro.currentTime = 0;
       somErro.play().catch(err => console.warn("Áudio bloqueado:", err));
     }
 
-    function tocarSucesso() {
-      somSucesso.currentTime = 0;
-      somSucesso.play().catch(err => console.warn("Áudio bloqueado:", err));
+    function reproduzirAudioSucesso(opcaoSom) {
+      if (!opcaoSom || opcaoSom === "mudo") return;
+      const src = ARQUIVOS_SOM_SUCESSO[opcaoSom];
+      if (!src) return;
+      const audio = obterAudio(src);
+      audio.currentTime = 0;
+      audio.play().catch(err => console.warn("Áudio bloqueado:", err));
     }
 
+    function tocarSucesso() {
+      reproduzirAudioSucesso(somSucessoSelecionado);
+    }
+
+    function atualizarBotoesSomSucesso() {
+      botoesSomSucesso.forEach(btn => {
+        const selecionado = btn.dataset.som === somSucessoSelecionado;
+        btn.classList.toggle("ativo", selecionado);
+        btn.setAttribute("aria-pressed", String(selecionado));
+      });
+    }
+
+    botoesSomSucesso.forEach(btn => {
+      btn.onclick = () => {
+        somSucessoSelecionado = btn.dataset.som;
+        localStorage.setItem(CHAVE_SOM_SUCESSO, somSucessoSelecionado);
+        atualizarBotoesSomSucesso();
+        reproduzirAudioSucesso(somSucessoSelecionado);
+        campoCodigo.focus();
+      };
+    });
+
     let dados = JSON.parse(localStorage.getItem("dadosColeta") || "[]");
+    let codigosRegistrados = new Set(dados.map(d => d.codigo));
     let modoQualquerCodigo = localStorage.getItem("modoQualquerCodigoColeta") === "true";
     let abaAtual = "AWB";
+    let modalAberto = false;
 
     // Prioridade: 1º AWB (termina com TX), 2º DANF-E (44 caracteres), 3º PEDIDO (demais)
     function classificarAba(codigo) {
@@ -906,8 +1027,8 @@
 
     function contarCaracteresEspeciais(codigo) {
       let total = 0;
-      for (const ch of codigo) {
-        if (CARACTERES_ESPECIAIS_PERMITIDOS.includes(ch)) {
+      for (let i = 0; i < codigo.length; i++) {
+        if (CARACTERES_ESPECIAIS_PERMITIDOS.has(codigo[i])) {
           total++;
         }
       }
@@ -939,7 +1060,7 @@
       btn.onclick = () => {
         abaAtual = btn.dataset.aba;
         atualizarEstadoAbas();
-        atualizarUI();
+        atualizarUI(true);
       };
     });
 
@@ -948,7 +1069,7 @@
       localStorage.setItem("modoQualquerCodigoColeta", String(modoQualquerCodigo));
       atualizarBotaoModoCodigo();
       esconderAlertaBipagem();
-      document.getElementById("codigo").focus();
+      campoCodigo.focus();
     };
 
     function salvarDados() {
@@ -981,33 +1102,63 @@
       selectMotorista.value = salvo ? salvo : "";
     }
 
-    function atualizarUI() {
-      const porAba = {
-        "AWB": [],
-        "PEDIDO": [],
-        "DANF-E": []
-      };
+    function renderizarTabelaAba(linhasAba) {
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < linhasAba.length; i++) {
+        const d = linhasAba[i];
+        const tr = document.createElement("tr");
 
-      dados.forEach(d => {
+        const tdResp = document.createElement("td");
+        tdResp.textContent = d.responsavel;
+
+        const tdMot = document.createElement("td");
+        tdMot.textContent = d.motorista || "-";
+
+        const tdFoco = document.createElement("td");
+        tdFoco.textContent = d.foco;
+
+        const tdCod = document.createElement("td");
+        tdCod.textContent = d.codigo;
+
+        const tdData = document.createElement("td");
+        tdData.textContent = d.dataHora;
+
+        tr.append(tdResp, tdMot, tdFoco, tdCod, tdData);
+        fragment.appendChild(tr);
+      }
+      tabelaBody.replaceChildren(fragment);
+    }
+
+    function atualizarUI(forcarTabela = false) {
+      let qtdAwb = 0;
+      let qtdPedido = 0;
+      let qtdDanfe = 0;
+      const precisaLinhas = forcarTabela || modalAberto;
+      const linhasAba = precisaLinhas ? [] : null;
+
+      for (let i = 0; i < dados.length; i++) {
+        const d = dados[i];
         const cat = obterCategoriaRegistro(d);
-        porAba[cat].push(d);
-      });
+        if (cat === "AWB") {
+          qtdAwb++;
+        } else if (cat === "DANF-E") {
+          qtdDanfe++;
+        } else {
+          qtdPedido++;
+        }
 
-      qtdAbaAwb.textContent = porAba["AWB"].length;
-      qtdAbaPedido.textContent = porAba["PEDIDO"].length;
-      qtdAbaDanfe.textContent = porAba["DANF-E"].length;
+        if (precisaLinhas && cat === abaAtual) {
+          linhasAba.push(d);
+        }
+      }
 
-      tabelaBody.innerHTML = "";
-      const linhasAba = porAba[abaAtual] || [];
+      qtdAbaAwb.textContent = qtdAwb;
+      qtdAbaPedido.textContent = qtdPedido;
+      qtdAbaDanfe.textContent = qtdDanfe;
 
-      linhasAba.forEach(d => {
-        const row = tabelaBody.insertRow();
-        row.insertCell(0).textContent = d.responsavel;
-        row.insertCell(1).textContent = d.motorista || "-";
-        row.insertCell(2).textContent = d.foco;
-        row.insertCell(3).textContent = d.codigo;
-        row.insertCell(4).textContent = d.dataHora;
-      });
+      if (precisaLinhas) {
+        renderizarTabelaAba(linhasAba);
+      }
 
       contador.textContent = dados.length;
       restantes.textContent = LIMITE - dados.length;
@@ -1032,14 +1183,13 @@
       alertaBipagem.classList.toggle("alerta-duplicado", duplicado);
       alertaBipagem.style.display = "block";
 
-      const campoCodigo = document.getElementById("codigo");
       campoCodigo.value = "";
       campoCodigo.focus();
     }
 
     fecharAlertaBipagem.onclick = () => {
       esconderAlertaBipagem();
-      document.getElementById("codigo").focus();
+      campoCodigo.focus();
     };
 
     function processarCodigoBipado(codigoOriginal) {
@@ -1079,7 +1229,7 @@
 
       const responsavel = selectBase.value.trim();
       const motorista = selectMotorista.value.trim();
-      const codigoBipado = document.getElementById("codigo").value.trim().toUpperCase();
+      const codigoBipado = campoCodigo.value.trim().toUpperCase();
 
       if (!responsavel) {
         erroMsg.textContent = "Por favor, selecione o AUDITOR.";
@@ -1127,7 +1277,7 @@
         }
       }
 
-      if (dados.some(d => d.codigo === codigo)) {
+      if (codigosRegistrados.has(codigo)) {
         tocarErro();
         mostrarCodigoDuplicado(codigo);
         return;
@@ -1153,40 +1303,45 @@
         codigo: codigo,
         dataHora: dataHora
       });
+      codigosRegistrados.add(codigo);
 
       salvarDados();
       ultimoCodigo.textContent = codigo;
-      document.getElementById("codigo").value = "";
+      campoCodigo.value = "";
       salvarUltimoResponsavel();
       salvarUltimoMotorista();
       atualizarUI();
     });
 
     botaoTabela.onclick = () => {
+      modalAberto = true;
       modalTabela.style.display = "flex";
       form.classList.add("hidden");
       botaoTabela.classList.add("hidden");
       botaoExportar.classList.add("hidden");
       botaoLimpar.classList.add("hidden");
-      document.getElementById("top-info").classList.add("hidden");
-      document.getElementById("rodape").classList.add("hidden");
+      seletorSomContainer.classList.add("hidden");
+      topInfo.classList.add("hidden");
+      rodape.classList.add("hidden");
       alertaBipagem.classList.add("hidden");
       erroMsg.textContent = "";
       limiteMsg.textContent = "";
       atualizarEstadoAbas();
-      atualizarUI();
+      atualizarUI(true);
     };
 
     botaoOcultar.onclick = () => {
+      modalAberto = false;
       modalTabela.style.display = "none";
       form.classList.remove("hidden");
       botaoTabela.classList.remove("hidden");
       botaoExportar.classList.remove("hidden");
       botaoLimpar.classList.remove("hidden");
-      document.getElementById("top-info").classList.remove("hidden");
-      document.getElementById("rodape").classList.remove("hidden");
+      seletorSomContainer.classList.remove("hidden");
+      topInfo.classList.remove("hidden");
+      rodape.classList.remove("hidden");
       alertaBipagem.classList.remove("hidden");
-      document.getElementById("codigo").focus();
+      campoCodigo.focus();
     };
 
     function formatarDataHoraDDMMYY24HArquivo(data) {
@@ -1209,10 +1364,11 @@
         "DANF-E": []
       };
 
-      dados.forEach(d => {
+      for (let i = 0; i < dados.length; i++) {
+        const d = dados[i];
         const cat = obterCategoriaRegistro(d);
         porColuna[cat].push(d.codigo);
-      });
+      }
 
       const maxLinhas = Math.max(
         porColuna["AWB"].length,
@@ -1220,7 +1376,6 @@
         porColuna["DANF-E"].length
       );
 
-      // Linha 1: cabeçalhos na ordem AWB, PEDIDO, DANF-E (sem linha de total)
       const matriz = [COLUNAS_ORDEM];
 
       for (let i = 0; i < maxLinhas; i++) {
@@ -1276,7 +1431,6 @@
         }
       }
 
-      // AutoFiltro no cabeçalho da tabela (quando há dados)
       if (totalLinhasMatriz > 1) {
         worksheet["!autofilter"] = {
           ref: XLSX.utils.encode_range({
@@ -1286,7 +1440,6 @@
         };
       }
 
-      // Largura das colunas com folga para códigos longos (ex.: DANF-E de 44 caracteres)
       worksheet["!cols"] = COLUNAS_ORDEM.map((titulo, colIdx) => {
         let maiorTam = titulo.length;
         for (let r = 1; r < matriz.length; r++) {
@@ -1298,7 +1451,6 @@
         return { wch: Math.max(maiorTam + 8, 18) };
       });
 
-      // Altura confortável das linhas
       worksheet["!rows"] = matriz.map((_, idx) => ({
         hpt: idx === 0 ? 26 : 21
       }));
@@ -1316,6 +1468,19 @@
       XLSX.writeFile(workbook, nomeArquivo, { cellStyles: true });
     }
 
+    function resetarAuditoria() {
+      dados = [];
+      codigosRegistrados.clear();
+      salvarDados();
+      ultimoCodigo.textContent = "-";
+      limparUltimoResponsavel();
+      limparUltimoMotorista();
+      carregarUltimoResponsavel();
+      carregarUltimoMotorista();
+      esconderAlertaBipagem();
+      atualizarUI(true);
+    }
+
     botaoExportar.onclick = () => {
       confirmacaoExportar.style.display = "flex";
     };
@@ -1326,16 +1491,7 @@
 
     btnSimExportar.onclick = () => {
       exportarExcel();
-
-      dados = [];
-      salvarDados();
-      ultimoCodigo.textContent = "-";
-      limparUltimoResponsavel();
-      limparUltimoMotorista();
-      carregarUltimoResponsavel();
-      carregarUltimoMotorista();
-      esconderAlertaBipagem();
-      atualizarUI();
+      resetarAuditoria();
       confirmacaoExportar.style.display = "none";
     };
 
@@ -1348,15 +1504,7 @@
     };
 
     btnSimLimpar.onclick = () => {
-      dados = [];
-      salvarDados();
-      ultimoCodigo.textContent = "-";
-      limparUltimoResponsavel();
-      limparUltimoMotorista();
-      carregarUltimoResponsavel();
-      carregarUltimoMotorista();
-      esconderAlertaBipagem();
-      atualizarUI();
+      resetarAuditoria();
       confirmacaoLimpar.style.display = "none";
     };
 
@@ -1364,6 +1512,7 @@
       confirmacaoLimpar.style.display = "none";
     };
 
+    atualizarBotoesSomSucesso();
     atualizarBotaoModoCodigo();
     atualizarEstadoAbas();
     carregarUltimoResponsavel();
