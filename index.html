@@ -82,21 +82,23 @@
       box-sizing: border-box;
     }
 
-    /* SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO */
+    /* SELETOR ALINHADO NO CANTO SUPERIOR ESQUERDO */
     #seletor-som-container {
       position: fixed;
-      top: 10px;
+      top: 8px;
       left: 10px;
+      height: 28px;
       z-index: 900;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
-      padding: 4px 5px;
+      padding: 0 5px;
       border-radius: 0;
       background: rgba(255, 255, 255, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.34);
-      outline: 1px solid rgba(0, 0, 0, 0.06);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      outline: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       opacity: 0.48;
@@ -106,20 +108,21 @@
     #seletor-som-container:hover,
     #seletor-som-container:focus-within {
       opacity: 1;
-      background: rgba(255, 255, 255, 0.78);
-      border-color: rgba(255, 255, 255, 0.8);
-      outline-color: rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(255, 255, 255, 0.85);
+      outline-color: rgba(0, 0, 0, 0.16);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
 
     .btn-som-sucesso {
-      width: 23px;
-      height: 23px;
+      width: 20px;
+      height: 20px;
       padding: 0;
+      margin: 0;
       border-radius: 0;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -148,7 +151,7 @@
     .btn-som-sucesso.ativo {
       opacity: 1;
       outline: none;
-      border-color: rgba(255, 255, 255, 0.65);
+      border-color: rgba(255, 255, 255, 0.7);
       box-shadow: 0 3px 10px rgba(211, 47, 47, 0.36);
     }
 
@@ -164,13 +167,13 @@
     .btn-som-sucesso[data-som="mudo"].ativo {
       opacity: 1;
       outline: none;
-      border-color: rgba(255, 255, 255, 0.65);
+      border-color: rgba(255, 255, 255, 0.7);
       box-shadow: 0 3px 10px rgba(51, 65, 85, 0.34);
     }
 
     .btn-som-sucesso svg {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       display: block;
       fill: none;
       stroke: currentColor;
@@ -645,18 +648,12 @@
       width: 96px;
       padding: 8px;
     }
-
-    @media (max-width: 560px) {
-      .header-banner {
-        padding-top: 38px;
-      }
-    }
   </style>
 </head>
 
 <body>
 
-  <!-- SELETOR DISCRETO NO CANTO SUPERIOR ESQUERDO -->
+  <!-- SELETOR ALINHADO NO CANTO SUPERIOR ESQUERDO -->
   <div id="seletor-som-container" role="group" aria-label="Som de sucesso">
     <button type="button" class="btn-som-sucesso ativo" data-som="som1" title="Som de sucesso 1 (sucess.wav)" aria-label="Som de sucesso 1" aria-pressed="true">1</button>
     <button type="button" class="btn-som-sucesso" data-som="som2" title="Som de sucesso 2 (sucess2.wav)" aria-label="Som de sucesso 2" aria-pressed="false">2</button>
