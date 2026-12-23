@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador FEEDBACK T1 v2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --chip-bg: #0f172a;
+      --chip-active: #14532d;
+      --chip-border: #22c55e;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    h1 {
+      grid-column: 1 / -1;
+      margin: 0 0 2px;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      grid-column: 1 / -1;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .section {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    /* 1. Kanban de Efetivo */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .kanban { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .kanban { grid-template-columns: 1fr; }
+    }
+
+    .col {
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      min-height: 145px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .col.drag-over {
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .col-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .col-count {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    .member-card {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .member-card:active {
+      cursor: grabbing;
+    }
+
+    .member-card.dragging {
+      opacity: 0.45;
+    }
+
+    .member-cycle-btn {
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .member-cycle-btn:hover {
+      color: var(--text);
+      border-color: var(--blue);
+    }
+
+    .add-member-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Checklists / Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .chip.active {
+      background: var(--chip-active);
+      border-color: var(--chip-border);
+    }
+
+    /* 10. Observações dinâmicas com + e emotes */
+    .obs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .obs-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .obs-item-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .emoji-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .emoji-bar span {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .emoji-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .emoji-btn:hover {
+      border-color: var(--blue);
+      background: #0f172a;
+    }
+
+    .btn-plus {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-plus:hover { background: #0369a1; }
+
+    .btn-remove {
+      background: #450a0a;
+      color: #fca5a5;
+      border: 1px solid #7f1d1d;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Saída / Preview */
+    .preview-box {
+      position: sticky;
+      top: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .preview-box { position: static; }
+    }
+
+    textarea#output {
+      min-height: 580px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      white-space: pre;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button.btn-copy {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    button.btn-copy:hover { background: var(--accent-hover); }
+
+    button.btn-reset {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.btn-add-small {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #4ade80;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Questionário — FEEDBACK T1</h1>
+    <p class="subtitle">Arraste o efetivo entre as colunas, marque os checklists, adicione observações com o botão + e copie o texto pronto.</p>
+
+    <form id="form" class="panel" onsubmit="return false;">
+      <!-- 1. DATA E EFETIVO -->
+      <div class="section">
+        <div class="section-title">1. Data e Efetivo</div>
+        <label class="field-label" for="data">Data</label>
+        <input type="text" id="data" value="23/12/2026" />
+
+        <label class="field-label">Efetivo (arraste os nomes entre as colunas ou clique em "Mover →")</label>
+        <div class="kanban" id="kanban">
+          <div class="col" data-status="presente">
+            <div class="col-header"><span>Presentes</span><span class="col-count" id="count-presente">0</span></div>
+            <div class="col-items" id="col-presente"></div>
+          </div>
+          <div class="col" data-status="folga">
+            <div class="col-header"><span>Folga</span><span class="col-count" id="count-folga">0</span></div>
+            <div class="col-items" id="col-folga"></div>
+          </div>
+          <div class="col" data-status="faltou">
+            <div class="col-header"><span>Faltou</span><span class="col-count" id="count-faltou">0</span></div>
+            <div class="col-items" id="col-faltou"></div>
+          </div>
+          <div class="col" data-status="saiu_cedo">
+            <div class="col-header"><span>Saiu mais cedo</span><span class="col-count" id="count-saiu_cedo">0</span></div>
+            <div class="col-items" id="col-saiu_cedo"></div>
+          </div>
+        </div>
+
+        <div class="add-member-row">
+          <input type="text" id="novo-membro" placeholder="Adicionar novo nome ao efetivo..." />
+          <button type="button" class="btn-add-small" id="btn-add-membro">+ Nome</button>
+        </div>
+      </div>
+
+      <!-- 2. INVENTÁRIO E 3. EMBALAGENS -->
+      <div class="section">
+        <div class="section-title">2. Inventário do dia &amp; 3. Embalagens em Análise</div>
+
+        <label class="field-label">Inventário do dia (checklist)</label>
+        <div class="chips" id="inventario-chips"></div>
+
+        <label class="field-label">Embalagens em Análise (feitas X / pendentes X)</label>
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="emb-feitas" style="margin-top:0">Feitas</label>
+            <input type="number" id="emb-feitas" value="0" min="0" />
+          </div>
+          <div>
+            <label class="field-label" for="emb-pendentes" style="margin-top:0">Pendentes</label>
+            <input type="number" id="emb-pendentes" value="0" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. CHECKLISTS OPERACIONAIS -->
+      <div class="section">
+        <div class="section-title">4. Checklists — Lote, Coletas e CAFs</div>
+        <div class="chips" id="op-checklist-chips"></div>
+      </div>
+
+      <!-- 5. CAFS AUDITADAS E EM ABERTO -->
+      <div class="section">
+        <div class="section-title">5. CAFs Auditadas &amp; CAFs em Aberto (0 = N/A)</div>
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="cafs-auditadas" style="margin-top:0">CAFS AUDITADAS</label>
+            <input type="number" id="cafs-auditadas" value="0" min="0" />
+          </div>
+          <div>
+            <label class="field-label" for="cafs-aberto" style="margin-top:0">CAFS EM ABERTO</label>
+            <input type="number" id="cafs-aberto" value="0" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. CHECKLISTS RUA / RETORNO NC -->
+      <div class="section">
+        <div class="section-title">6. Checklists — Rua e Retorno NC</div>
+        <div class="chips" id="rua-nc-chips"></div>
+      </div>
+
+      <!-- 7. COMENTÁRIOS EM LOTE -->
+      <div class="section">
+        <div class="section-title">7. Comentários em lote</div>
+        <div class="chips" id="lote-baixo-chips"></div>
+      </div>
+
+      <!-- 8. AUDITORIA DEVOLUÇÃO -->
+      <div class="section">
+        <div class="section-title">8. Auditoria devolução</div>
+        <div class="chips" id="devolucao-chips"></div>
+      </div>
+
+      <!-- 9. REALIZADAS DURANTE O TURNO -->
+      <div class="section">
+        <div class="section-title">9. Realizadas durante o turno</div>
+        <label class="field-label" for="horario" style="margin-top:0">Horário do turno</label>
+        <input type="text" id="horario" value="05:00 as 14:24" />
+        <label class="field-label">Atividades realizadas</label>
+        <div class="chips" id="turno-chips"></div>
+      </div>
+
+      <!-- 10. OBSERVAÇÕES COM + E EMOTES -->
+      <div class="section">
+        <div class="section-title">
+          <span>10. Observações</span>
+          <button type="button" class="btn-plus" id="btn-add-obs">+ Observação</button>
+        </div>
+        <div class="obs-list" id="obs-list"></div>
+      </div>
+    </form>
+
+    <!-- PRÉVIA E COPIAR -->
+    <div class="panel preview-box">
+      <div class="section-title">Texto gerado</div>
+      <textarea id="output" spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="button" class="btn-copy" id="btn-copy">Copiar texto</button>
+        <button type="button" class="btn-reset" id="btn-reset">Resetar padrão</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const STATUS_ORDER = ["presente", "folga", "faltou", "saiu_cedo"];
+    const STATUS_LABELS = {
+      presente: "Presente",
+      folga: "Folga",
+      faltou: "Faltou",
+      saiu_cedo: "Saiu mais cedo"
+    };
+
+    const MEMBROS_INICIAIS = ["RIAN", "ELENICE", "CRISTINA", "ASSIS", "MAILEN", "KAUANY", "RODRIGO"];
+
+    const OPCOES = {
+      inventario: [
+        "PAR",
+        "FALTA DE COMPLEMENTOS",
+        "CARDS",
+        "RECEITA",
+        "NC",
+        "DEVOLUÇÃO",
+        "PALETEIRA"
+      ],
+      opChecklist: [
+        "Comentários sobre o lote de inventário",
+        "POD MANUAL",
+        "PEÇAS DE ACAREAÇÃO",
+        "Buscas de peça",
+        "RECIBIMENTO DE COLETA",
+        "RETIRADAS DE CAFS"
+      ],
+      ruaNc: [
+        "Análise das CAFs encaminhadas para rua",
+        "Comentário em lote Retorno de NC / Volta à Rua"
+      ],
+      loteBaixo: [
+        "COLETAS",
+        "POD MANUAL",
+        "PEÇAS DE ACAREAÇÃO"
+      ],
+      devolucao: [
+        "DEVOLUÇÃO EDENILDES",
+        "JAPÃO",
+        "CORREIOS"
+      ],
+      turno: [
+        "AUDITORIAS CAF",
+        "RETIRADA DE CAF",
+        "EMBALAGEM DE ANALISE",
+        "COLETA",
+        "TRATATIVA NC"
+      ]
+    };
+
+    const EMOTES = ["✅", "‼️", "⚠️", "❌", "📌", "●"];
+
+    let efetivo = [];
+    let obsItems = [];
+    let draggedMemberId = null;
+
+    function formatZeroAsNA(val) {
+      const n = Number(val);
+      if (val === "" || Number.isNaN(n) || n <= 0) return "N/A";
+      return String(n);
+    }
+
+    function renderChips(containerId, items, defaultSelected = []) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      items.forEach((item) => {
+        const checked = defaultSelected.includes(item);
+        const label = document.createElement("label");
+        label.className = "chip" + (checked ? " active" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = item;
+        cb.checked = checked;
+        cb.addEventListener("change", () => {
+          label.classList.toggle("active", cb.checked);
+          gerarTexto();
+        });
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(item));
+        el.appendChild(label);
+      });
+    }
+
+    function getCheckedValues(containerId) {
+      return [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)].map(i => i.value);
+    }
+
+    function renderKanban() {
+      STATUS_ORDER.forEach((st) => {
+        const colEl = document.getElementById(`col-${st}`);
+        const countEl = document.getElementById(`count-${st}`);
+        const list = efetivo.filter(m => m.status === st);
+        countEl.textContent = String(list.length);
+        colEl.innerHTML = "";
+
+        list.forEach((member) => {
+          const card = document.createElement("div");
+          card.className = "member-card";
+          card.draggable = true;
+          card.dataset.id = member.id;
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = member.nome;
+
+          const cycleBtn = document.createElement("button");
+          cycleBtn.type = "button";
+          cycleBtn.className = "member-cycle-btn";
+          cycleBtn.title = "Mover para próxima coluna";
+          cycleBtn.textContent = "→";
+          cycleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = STATUS_ORDER.indexOf(member.status);
+            member.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+            renderKanban();
+            gerarTexto();
+          });
+
+          card.addEventListener("dragstart", () => {
+            draggedMemberId = member.id;
+            card.classList.add("dragging");
+          });
+
+          card.addEventListener("dragend", () => {
+            draggedMemberId = null;
+            card.classList.remove("dragging");
+            document.querySelectorAll(".col").forEach(c => c.classList.remove("drag-over"));
+          });
+
+          card.appendChild(nameSpan);
+          card.appendChild(cycleBtn);
+          colEl.appendChild(card);
+        });
+      });
+    }
+
+    function setupDragAndDrop() {
+      document.querySelectorAll(".col").forEach((col) => {
+        col.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          col.classList.add("drag-over");
+        });
+        col.addEventListener("dragleave", () => {
+          col.classList.remove("drag-over");
+        });
+        col.addEventListener("drop", (e) => {
+          e.preventDefault();
+          col.classList.remove("drag-over");
+          if (!draggedMemberId) return;
+          const status = col.dataset.status;
+          const m = efetivo.find(item => item.id === draggedMemberId);
+          if (m && m.status !== status) {
+            m.status = status;
+            renderKanban();
+            gerarTexto();
+          }
+        });
+      });
+    }
+
+    function addObsRow(initialText = "") {
+      const id = "obs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      obsItems.push({ id, text: initialText });
+      renderObsList();
+      gerarTexto();
+    }
+
+    function insertEmojiAtCursor(inputEl, itemId, emoji) {
+      const start = inputEl.selectionStart ?? inputEl.value.length;
+      const end = inputEl.selectionEnd ?? inputEl.value.length;
+      const current = inputEl.value;
+      const prefixSpace = start > 0 && !current[start - 1].match(/\s/) ? " " : "";
+      const suffixSpace = " ";
+      const insertStr = `${prefixSpace}${emoji}${suffixSpace}`;
+      const nextVal = current.slice(0, start) + insertStr + current.slice(end);
+      inputEl.value = nextVal;
+      const obj = obsItems.find(o => o.id === itemId);
+      if (obj) obj.text = nextVal;
+      inputEl.focus();
+      const pos = start + insertStr.length;
+      inputEl.setSelectionRange(pos, pos);
+      gerarTexto();
+    }
+
+    function renderObsList() {
+      const container = document.getElementById("obs-list");
+      container.innerHTML = "";
+
+      obsItems.forEach((item, idx) => {
+        const box = document.createElement("div");
+        box.className = "obs-item";
+
+        const top = document.createElement("div");
+        top.className = "obs-item-top";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = item.text;
+        input.placeholder = `Observação ${idx + 1}...`;
+        input.addEventListener("input", () => {
+          item.text = input.value;
+          gerarTexto();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-remove";
+        delBtn.textContent = "✕";
+        delBtn.title = "Remover observação";
+        delBtn.addEventListener("click", () => {
+          obsItems = obsItems.filter(o => o.id !== item.id);
+          renderObsList();
+          gerarTexto();
+        });
+
+        top.appendChild(input);
+        top.appendChild(delBtn);
+
+        const emojiBar = document.createElement("div");
+        emojiBar.className = "emoji-bar";
+        const lbl = document.createElement("span");
+        lbl.textContent = "Emotes:";
+        emojiBar.appendChild(lbl);
+
+        EMOTES.forEach((em) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "emoji-btn";
+          btn.textContent = em;
+          btn.addEventListener("click", () => insertEmojiAtCursor(input, item.id, em));
+          emojiBar.appendChild(btn);
+        });
+
+        box.appendChild(top);
+        box.appendChild(emojiBar);
+        container.appendChild(box);
+      });
+    }
+
+    function initDefaults() {
+      document.getElementById("data").value = "23/12/2026";
+      efetivo = MEMBROS_INICIAIS.map((nome, i) => ({
+        id: "m_" + i + "_" + nome,
+        nome,
+        status: "presente"
+      }));
+      renderKanban();
+
+      renderChips("inventario-chips", OPCOES.inventario, ["PAR"]);
+      document.getElementById("emb-feitas").value = "0";
+      document.getElementById("emb-pendentes").value = "0";
+
+      renderChips("op-checklist-chips", OPCOES.opChecklist, [
+        "Comentários sobre o lote de inventário",
+        "RETIRADAS DE CAFS"
+      ]);
+
+      document.getElementById("cafs-auditadas").value = "0";
+      document.getElementById("cafs-aberto").value = "0";
+
+      renderChips("rua-nc-chips", OPCOES.ruaNc, []);
+      renderChips("lote-baixo-chips", OPCOES.loteBaixo, ["COLETAS", "POD MANUAL"]);
+      renderChips("devolucao-chips", OPCOES.devolucao, ["DEVOLUÇÃO EDENILDES"]);
+
+      document.getElementById("horario").value = "05:00 as 14:24";
+      renderChips("turno-chips", OPCOES.turno, [
+        "AUDITORIAS CAF",
+        "RETIRADA DE CAF",
+        "EMBALAGEM DE ANALISE",
+        "COLETA"
+      ]);
+
+      obsItems = [
+        { id: "obs_init_1", text: "GAIOLAS LACRADAS ✅" },
+        { id: "obs_init_2", text: "5S REALIZADO ✅" },
+        { id: "obs_init_3", text: "PEÇAS NA GAIOLA PAR (3) ‼️" },
+        { id: "obs_init_4", text: "●NOTEBOOK E CARREGADOR OK NO PORTAL ✅" }
+      ];
+      renderObsList();
+      gerarTexto();
+    }
+
+    function gerarTexto() {
+      const data = document.getElementById("data").value.trim();
+
+      const presentes = efetivo.filter(m => m.status === "presente").map(m => m.nome);
+      const folga = efetivo.filter(m => m.status === "folga").map(m => `${m.nome} (FOLGA)`);
+      const faltou = efetivo.filter(m => m.status === "faltou").map(m => `${m.nome} (FALTOU)`);
+      const saiuCedo = efetivo.filter(m => m.status === "saiu_cedo").map(m => `${m.nome} (SAIU MAIS CEDO)`);
+
+      const ausentesCombinados = [...folga, ...faltou, ...saiuCedo];
+      const efetivoAusenteTexto = ausentesCombinados.length ? ausentesCombinados.join(", ") : "N/A";
+
+      const invSelecionados = getCheckedValues("inventario-chips").map(item => `${item} ✅`);
+
+      const feitasNum = Number(document.getElementById("emb-feitas").value || 0);
+      const pendentesNum = Number(document.getElementById("emb-pendentes").value || 0);
+
+      const opSelecionados = getCheckedValues("op-checklist-chips");
+      const hasLoteInv = opSelecionados.includes("Comentários sobre o lote de inventário");
+      const hasPodManual = opSelecionados.includes("POD MANUAL");
+      const hasPecasAcar = opSelecionados.includes("PEÇAS DE ACAREAÇÃO");
+      const hasBuscas = opSelecionados.includes("Buscas de peça");
+      const hasRecColeta = opSelecionados.includes("RECIBIMENTO DE COLETA");
+      const hasRetCafs = opSelecionados.includes("RETIRADAS DE CAFS");
+
+      const cafsAuditadasTexto = formatZeroAsNA(document.getElementById("cafs-auditadas").value);
+      const cafsAbertoTexto = formatZeroAsNA(document.getElementById("cafs-aberto").value);
+
+      const ruaNcSelecionados = getCheckedValues("rua-nc-chips");
+      const hasAnaliseRua = ruaNcSelecionados.includes("Análise das CAFs encaminhadas para rua");
+      const hasRetornoNc = ruaNcSelecionados.includes("Comentário em lote Retorno de NC / Volta à Rua");
+
+      const loteBaixoSelecionados = getCheckedValues("lote-baixo-chips").map(item => `${item} ✅`);
+      const devSelecionados = getCheckedValues("devolucao-chips").map(item => `${item}  ✅`);
+
+      const horario = document.getElementById("horario").value.trim();
+      const turnoSelecionados = getCheckedValues("turno-chips").map(item => `✅${item}`);
+
+      const obsLinhasGeradas = obsItems
+        .map(o => o.text.trim())
+        .filter(Boolean);
+
+      const linhas = [
+        "FEEDBACK T1",
+        `Data:${data}`,
+        `Efetivo Presente: ${presentes.join(", ")}`,
+        `Efetivo Ausente: ${efetivoAusenteTexto}`,
+        "Inventário do dia:",
+        ...invSelecionados,
+        "",
+        "Embalagens em Análise",
+        `feitas ${feitasNum} / pendentes ${pendentesNum}`,
+        `Comentários sobre o lote de inventário: ${hasLoteInv ? "✅" : "N/A"}`,
+        `POD MANUAL: ${hasPodManual ? "✅" : "N/A"}`,
+        `PEÇAS DE ACAREAÇÃO: ${hasPecasAcar ? "✅" : "N/A"}`,
+        `Buscas de peça : ${hasBuscas ? "✅" : "N/A"}`,
+        `RECIBIMENTO DE COLETA : ${hasRecColeta ? "SIM" : "N/A"}`,
+        `RETIRADAS DE CAFS${hasRetCafs ? "✅" : ""}`,
+        `CAFS AUDITADAS:  ${cafsAuditadasTexto}`,
+        `CAFS EM ABERTO :${cafsAbertoTexto}`,
+        `Análise das CAFs encaminhadas para rua: ${hasAnaliseRua ? "✅" : "N/A"}`,
+        `Comentário em lote  Retorno de NC / Volta à Rua:  ${hasRetornoNc ? "✅" : "N/A"}`,
+        "comentário em lote:",
+        ...loteBaixoSelecionados,
+        "Auditoria devolução:",
+        ...devSelecionados,
+        `REALIZADAS DURANTE O TURNO ${horario}`,
+        ...turnoSelecionados,
+        "Observações:",
+        ...obsLinhasGeradas
+      ];
+
+      document.getElementById("output").value = linhas.join("\n");
+    }
+
+    document.getElementById("btn-add-membro").addEventListener("click", () => {
+      const inp = document.getElementById("novo-membro");
+      const nome = inp.value.trim().toUpperCase();
+      if (!nome) return;
+      efetivo.push({
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        nome,
+        status: "presente"
+      });
+      inp.value = "";
+      renderKanban();
+      gerarTexto();
+    });
+
+    document.getElementById("novo-membro").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("btn-add-membro").click();
+      }
+    });
+
+    document.getElementById("btn-add-obs").addEventListener("click", () => {
+      addObsRow("");
+    });
+
+    document.getElementById("form").addEventListener("input", gerarTexto);
+    document.getElementById("form").addEventListener("change", gerarTexto);
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      const text = document.getElementById("output").value;
+      const status = document.getElementById("status");
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Texto copiado para a área de transferência!";
+      } catch {
+        const ta = document.getElementById("output");
+        ta.select();
+        document.execCommand("copy");
+        status.textContent = "Texto copiado!";
+      }
+      setTimeout(() => { status.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      initDefaults();
+      document.getElementById("status").textContent = "Campos restaurados ao padrão.";
+      setTimeout(() => { document.getElementById("status").textContent = ""; }, 2000);
+    });
+
+    setupDragAndDrop();
+    initDefaults();
+  </script>
+</body>
+</html>
